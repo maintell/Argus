@@ -79,6 +79,7 @@
 - [曲线与时间轴](design/charts.md)：采样与显示、纹理缓存、合成、局部重绘与历史曲线
 - [窗口外观](design/window.md)：材质、标题栏、窗口尺寸、帧时钟与浮层
 - [全局快捷键](design/hotkey.md)：录制与注册，以及 RegisterHotKey 的实测行为
+- [网卡流量统计](design/traffic.md)：统计口径、小时账本，以及“流量”页面的界面设计
 
 ## 其他
 
