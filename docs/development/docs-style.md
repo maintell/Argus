@@ -307,7 +307,7 @@ CPU 温度优先取自处理器的内部传感器，这需要开启**内核传�
 
 ## 检查工具
 
-`pnpm docs:lint` 检查 Markdown 的结构、本规范中可以自动判断的写法、中英文排版与仓库内的链接；给出文件路径时只检查这些文件。`docs-en/` 检查 Markdown 结构、标题、告警块、界面路径与链接，跳过仅限中文的字数、用词与 AutoCorrect 规则。`pnpm check`、`pnpm verify` 和拉取请求的检查都会运行它。
+`pnpm docs:lint` 检查 Markdown 的结构、本规范中可以自动判断的写法、中英文排版与仓库内的链接；给出文件路径时只检查这些文件。`docs-en/` 检查 Markdown 结构、标题、告警块、界面路径与链接，跳过仅限中文的字数、用词与 AutoCorrect 规则。`pnpm check` 与 `pnpm verify` 都会运行它。
 
 | 检查 | 工具 | 内容 |
 | --- | --- | --- |
@@ -316,9 +316,8 @@ CPU 温度优先取自处理器的内部传感器，这需要开启**内核传�
 | 用词 | 仓库自定义规则 | 第二人称、口语与给代理的说明 |
 | 链接 | 仓库自定义规则 | 仓库内的文件与锚点是否存在，含其他文件指向 `docs/` 的锚点 |
 | 中英文排版 | AutoCorrect | 空格、全角与半角标点、专有名词的大小写 |
-| 外部链接 | lychee | 每晚检查一次外部网址是否失效 |
 
-`pnpm docs:lint --fix` 自动修正 markdownlint 与 AutoCorrect 能修正的问题，其余问题按提示修改。规则配置在根目录的 `.markdownlint-cli2.jsonc`、`.autocorrectrc` 与 `lychee.toml`，自定义规则在 `scripts/lib/docs-lint/`。AutoCorrect 没有 ARM64 版本，在 ARM64 电脑上运行时跳过这一项。
+`pnpm docs:lint --fix` 自动修正 markdownlint 与 AutoCorrect 能修正的问题，其余问题按提示修改。规则配置在根目录的 `.markdownlint-cli2.jsonc` 与 `.autocorrectrc`，自定义规则在 `scripts/lib/docs-lint/`。AutoCorrect 没有 ARM64 版本，在 ARM64 电脑上运行时跳过这一项。
 
 确实需要例外时，用注释关闭一条规则，并写明原因。段落、列表与标题可以只关闭下一行：
 

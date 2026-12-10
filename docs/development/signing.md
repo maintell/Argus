@@ -28,9 +28,11 @@
 
 ## 测试工作流
 
+本仓库没有保留测试签名的工作流，以下说明上游的流程与 `signpath/` 下的制品配置，改动签名相关代码时按此核对。
+
 SignPath 测试流程使用组织提供的自签名证书，在隔离的 Windows 运行器中验证签名、打包和安装。各签名阶段使用同一张测试证书，并仅在临时 GitHub 运行器的计算机信任存储中信任该证书。
 
-在 GitHub Actions 中手动运行 **SignPath test signing** 并选择分支。托管的 Windows 运行器从源码构建并提交签名。
+上游在 GitHub Actions 中手动运行 **SignPath test signing** 并选择分支。托管的 Windows 运行器从源码构建并提交签名。
 
 测试结果作为 GitHub Actions 制品提供，名称包含 `signpath-test` 和提交编号，内含免安装程序、安装包、SHA-256、公开测试证书及验证结果。
 

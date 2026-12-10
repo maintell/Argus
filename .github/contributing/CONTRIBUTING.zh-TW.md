@@ -34,7 +34,7 @@
 ### 提交前檢查
 
 - 依影響範圍完成本機驗證：文件依[文件規範](../../docs/development/docs-style.md)（簡體中文）撰寫，執行 `pnpm docs:lint` 並核對差異與事實；註解核對差異與事實；文案檢查格式並執行 `pnpm i18n`；Rust 與指令碼變更執行相關測試及必要的編譯檢查；UI 變更核對實際畫面與互動。
-- 正式發布前，或公用介面、資料格式、相依套件、建置鏈等廣泛變更難以透過局部驗證涵蓋時，執行完整的 `start.bat check`：Biome、文件檢查、文案檢查、產生程式碼檢查、指令碼測試、rustfmt、Clippy（`-D warnings`）與 Rust 測試。PR 的 GitHub Actions 仍會執行完整檢查，並額外檢查提交訊息、相依套件漏洞與第三方授權聲明。
+- 正式發布前，或公用介面、資料格式、相依套件、建置鏈等廣泛變更難以透過局部驗證涵蓋時，執行完整的 `start.bat check`：Biome、文件檢查、文案檢查、產生程式碼檢查、指令碼測試、rustfmt、Clippy（`-D warnings`）與 Rust 測試。本儲存庫只在本地執行這些檢查，拉取請求不會觸發 GitHub Actions。
 - 取樣、繪製、動畫、快取或排程等影響持續開銷的變更，依[效能基線與測量](../../docs/development/performance.md)（簡體中文）提供對照資料與測量條件；靜態排版與文案變更核對相關畫面。卡頓與效能退化一律視為缺陷處理。
 - 行為發生變化（快速鍵、設定項目、預設值、模組職責）時，同步更新相關文件與受影響的官網示範。相依套件變動後執行 `node scripts/notices.mjs` 並提交更新後的 `THIRD-PARTY-NOTICES.txt`。
 

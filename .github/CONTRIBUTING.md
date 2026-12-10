@@ -34,7 +34,7 @@
 ### 提交前检查
 
 - 按影响范围完成本地验证：文档按[文档规范](/docs/development/docs-style.md)书写，运行 `pnpm docs:lint` 并核对差异与事实；注释核对差异与事实；文案检查格式并运行 `pnpm i18n`；Rust 和脚本改动运行相关测试及必要的编译检查；UI 改动核对实际画面与交互。
-- 正式发布前，或公共接口、数据格式、依赖、构建链等广泛变更难以通过局部验证覆盖时，运行完整的 `start.bat check`：Biome、文档检查、文案检查、生成代码检查、脚本测试、rustfmt、Clippy（`-D warnings`）与 Rust 测试。PR 的 GitHub Actions 仍运行完整检查，另外检查提交信息、依赖漏洞与第三方许可声明。
+- 正式发布前，或公共接口、数据格式、依赖、构建链等广泛变更难以通过局部验证覆盖时，运行完整的 `start.bat check`：Biome、文档检查、文案检查、生成代码检查、脚本测试、rustfmt、Clippy（`-D warnings`）与 Rust 测试。本仓库只在本机运行这些检查，拉取请求不触发 GitHub Actions。
 - 采样、绘制、动画、缓存或调度等影响持续开销的改动，按[性能基线与测量](/docs/development/performance.md)提供对照数据和测量条件；静态排版与文案改动核对相关画面。卡顿与性能回退按缺陷处理。
 - 行为发生变化（快捷键、设置项、默认值、模块职责）时，同步更新相关文档和受影响的官网演示。依赖变化后运行 `node scripts/notices.mjs` 并提交更新的 `THIRD-PARTY-NOTICES.txt`。
 
