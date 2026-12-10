@@ -66,14 +66,10 @@ test("a change to a package held to compile off Windows lints all of them for a 
   // The host, the service and the tools are Windows code throughout.
   for (const file of ["src-gpui/src/shell.rs", "crates/argus-service/src/pipe.rs", "tools/window-probe/src/main.rs"])
     assert(!names(plan([file], { ui: false })).includes("portable clippy"), file);
-  // `pnpm check:portable` and the workflow's step lint the same packages for the same target.
+  // `pnpm check:portable` is the only thing that lints them: this fork runs no CI checks.
   const script = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts["check:portable"];
-  const workflow = readFileSync(join(root, ".github/workflows/check.yml"), "utf8");
-  const step = /^ +run: (cargo clippy --target aarch64-apple-darwin .*)$/m.exec(workflow)?.[1];
-  assert(step, "check.yml has no step for the macOS target");
-  for (const command of [script, step])
-    for (const part of ["--target aarch64-apple-darwin", "-- -D warnings", ...PORTABLE_PACKAGES.map((p) => `-p ${p}`)]) assert(command.includes(part), `${part}: ${command}`);
-  assert.match(workflow, /--target aarch64-pc-windows-msvc,aarch64-apple-darwin/, "the runner installs the target");
+  for (const part of ["--target aarch64-apple-darwin", "-- -D warnings", ...PORTABLE_PACKAGES.map((p) => `-p ${p}`)])
+    assert(script.includes(part), `${part}: ${script}`);
 });
 
 test("a source file of a crate held to the cycle baseline runs the cycle check first", () => {
@@ -181,7 +177,7 @@ test("changed documents get the docs lint for those files; AGENTS.md, the change
   const agents = plan(["AGENTS.md", "crates/argus-core/AGENTS.md"]);
   assert.deepEqual(agents.checks, []);
   assert.match(agents.notes.join("\n"), /documents/);
-  const workflow = plan([".github/workflows/nightly.yml"]);
+  const workflow = plan([".github/workflows/release.yml"]);
   assert.deepEqual(names(workflow), ["script tests"]);
   assert.match(workflow.notes.join("\n"), /workflows/);
 });

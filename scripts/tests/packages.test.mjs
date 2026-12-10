@@ -205,9 +205,10 @@ test("release workflow, website release helper, and Scoop/WinGet contracts agree
   assert.equal(names.portableX64, web.portable);
   assert.equal(names.portableArm64, web.portableArm64);
 
+  // This fork releases the x64 files only; the names still follow the shared table.
   const releaseWorkflow = await readFile(join(repoRoot, ".github/workflows/release.yml"), "utf8");
-  assert.match(releaseWorkflow, /Argus_\$\{VERSION\}_\$\{\{ matrix\.arch \}\}-setup\.exe/);
-  assert.match(releaseWorkflow, /Argus_\$\{VERSION\}_\$\{\{ matrix\.arch \}\}\.exe/);
+  assert.match(releaseWorkflow, /Argus_\$\{VERSION\}_x64-setup\.exe/);
+  assert.match(releaseWorkflow, /Argus_\$\{VERSION\}_x64\.exe/);
   assert.match(releaseWorkflow, /sha256sum -- \* > SHA256SUMS\.txt/);
 
   // Verify Scoop's default $basename matching works against our SHA256SUMS.txt format.

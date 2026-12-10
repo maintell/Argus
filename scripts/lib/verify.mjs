@@ -11,7 +11,8 @@ const RUST_TARGET = ["--target-dir", "target/rust-analyzer"];
  * The packages held to compile off Windows (docs/development/build.md): the
  * domain model, the interface's logic outside GPUI and the use cases. A
  * change to any of them lints all three for a macOS target, since the later
- * ones depend on the first (`pnpm check:portable`, a step of check.yml).
+ * ones depend on the first (`pnpm check:portable`, run locally and by
+ * `pnpm verify`).
  */
 export const PORTABLE_PACKAGES = ["argus-core", "argus-view-logic", "argus-app"];
 const PORTABLE_TARGET = "aarch64-apple-darwin";
@@ -231,7 +232,7 @@ export function plan(files, { dependents = {}, ui = true, stepNames = null } = {
     notes.push("every step file runs through the changed script or probe: run a few of them, or node scripts/ui-steps.mjs for all");
 
   if (why((f) => /\.md$/.test(f)).length) notes.push("documents: check the diff, the facts and the links that changed (docs/AGENTS.md)");
-  if (why((f) => /^\.github\//.test(f)).length) notes.push("workflows: actions pinned to a commit, nightly and release rules in .github/AGENTS.md");
+  if (why((f) => /^\.github\//.test(f)).length) notes.push("workflows: the single release workflow, actions pinned to a commit, rules in .github/AGENTS.md");
   if (why((f) => /^packaging\//.test(f)).length) notes.push("installer: never run it on this machine; test builds of its hooks as packaging/AGENTS.md says");
   if (why((f) => /^changelog\//.test(f)).length) notes.push("changelog: entries and translations as changelog/AGENTS.md says");
   if (why((f) => f === "scripts/release.mjs").length) notes.push("release script: pnpm release --dry-run, then a full release in a throwaway clone (scripts/AGENTS.md)");
