@@ -1,0 +1,30 @@
+{
+  "card": {
+    "today": "오늘",
+    "week": "이번 주",
+    "month": "이번 달",
+    "year": "올해"
+  },
+  "rail": {
+    "physical": "물리 어댑터",
+    "network": "어댑터",
+    "virtual": "가상 어댑터(합계 제외)",
+    "imported": "가져온 데이터",
+    "trafficMonitor": "TrafficMonitor"
+  },
+  "chart": {
+    "hours": "최근 24시간",
+    "days": "최근 30일",
+    "months": "최근 12개월",
+    "years": "전체 연도",
+    "partial": "일부 기간은 기록되지 않았습니다"
+  },
+  "empty": "아직 기록된 트래픽이 없습니다.",
+  "emptyHint": "기록을 켜면 합계가 시작됩니다. TrafficMonitor가 설치되어 있으면 시작할 때 일별 기록을 가져옵니다.",
+  "readFailed": "기록 폴더를 읽을 수 없어 트래픽 기록을 표시할 수 없습니다.",
+  "label": {
+    "year": "{year}",
+    "month": "{year}년 {month}월",
+    "dayTime": "{month}월 {day}일 {hour}시"
+  }
+}

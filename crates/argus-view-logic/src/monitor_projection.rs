@@ -2317,11 +2317,13 @@ mod tests {
                         info: nic_info("", "WLAN", "Intel Wi-Fi 6E AX211"),
                         rx: 4096,
                         tx: 1024,
+                        ..Default::default()
                     },
                     NicStats {
                         info: nic_info("", "vEthernet (WSL)", "Hyper-V Virtual Ethernet Adapter"),
                         rx: 2048,
                         tx: 0,
+                        ..Default::default()
                     },
                 ],
                 ..Default::default()
@@ -2541,6 +2543,7 @@ mod tests {
                     info: nic_info("1", "WLAN", ""),
                     rx,
                     tx: 0,
+                    ..Default::default()
                 }],
                 ..Default::default()
             },

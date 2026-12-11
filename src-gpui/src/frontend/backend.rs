@@ -1587,11 +1587,19 @@ impl Desktop {
             return;
         }
         if m.control && !m.alt && !m.shift && !m.platform {
-            if let Ok(index) = key.parse::<usize>()
-                && index > 0
-                && index <= PAGES.len()
-            {
-                self.act(FrontendAction::Page(PAGES[index - 1].0), window, cx);
+            // Ctrl+1–9 reach the first nine pages; Ctrl+0 reaches the
+            // tenth (About), so that adding a page never renumbers the rest.
+            let digit_page = if key == "0" {
+                PAGES.get(9).map(|(page, _)| *page)
+            } else {
+                key.parse::<usize>()
+                    .ok()
+                    .filter(|index| *index > 0 && *index <= 9)
+                    .and_then(|index| PAGES.get(index - 1))
+                    .map(|(page, _)| *page)
+            };
+            if let Some(page) = digit_page {
+                self.act(FrontendAction::Page(page), window, cx);
                 cx.stop_propagation();
                 return;
             }

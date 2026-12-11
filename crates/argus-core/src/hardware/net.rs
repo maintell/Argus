@@ -95,6 +95,13 @@ pub struct NicStats {
     pub rx: u64,
     #[serde(deserialize_with = "crate::serde_intern::flex_u64")]
     pub tx: u64,
+    /// Bytes received and sent since the adapter was last reset, straight from
+    /// the interface table (`InOctets`/`OutOctets`). The traffic ledger takes
+    /// differences of these; they wrap or reset when the adapter does.
+    #[serde(deserialize_with = "crate::serde_intern::flex_u64")]
+    pub rx_total: u64,
+    #[serde(deserialize_with = "crate::serde_intern::flex_u64")]
+    pub tx_total: u64,
 }
 
 #[cfg(windows)]
@@ -164,7 +171,13 @@ impl NicTracker {
                 _ => (0, 0),
             };
             next_prev.insert(luid, (row.InOctets, row.OutOctets));
-            out.push(NicStats { info, rx, tx });
+            out.push(NicStats {
+                info,
+                rx,
+                tx,
+                rx_total: row.InOctets,
+                tx_total: row.OutOctets,
+            });
         }
         unsafe { FreeMibTable(table.cast()) };
         self.prev = next_prev;

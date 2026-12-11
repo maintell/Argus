@@ -1,0 +1,30 @@
+{
+  "card": {
+    "today": "Bugün",
+    "week": "Bu hafta",
+    "month": "Bu ay",
+    "year": "Bu yıl"
+  },
+  "rail": {
+    "physical": "Fiziksel bağdaştırıcılar",
+    "network": "Bağdaştırıcılar",
+    "virtual": "Sanal bağdaştırıcılar (toplama dahil değil)",
+    "imported": "İçe aktarılan veriler",
+    "trafficMonitor": "TrafficMonitor"
+  },
+  "chart": {
+    "hours": "Son 24 saat",
+    "days": "Son 30 gün",
+    "months": "Son 12 ay",
+    "years": "Tüm yıllar",
+    "partial": "Dönemin bir kısmı kaydedilmedi"
+  },
+  "empty": "Henüz trafik kaydedilmedi.",
+  "emptyHint": "Toplamlar kayıt açıldığında başlar. TrafficMonitor kuruluysa günlük kayıtları başlangıçta içe aktarılır.",
+  "readFailed": "Geçmiş klasörü okunamadı; trafik kayıtları kullanılamıyor.",
+  "label": {
+    "year": "{year}",
+    "month": "{month}.{year}",
+    "dayTime": "{day}.{month} {hour}:00"
+  }
+}

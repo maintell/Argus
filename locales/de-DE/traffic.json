@@ -1,0 +1,30 @@
+{
+  "card": {
+    "today": "Heute",
+    "week": "Diese Woche",
+    "month": "Dieser Monat",
+    "year": "Dieses Jahr"
+  },
+  "rail": {
+    "physical": "Physische Adapter",
+    "network": "Adapter",
+    "virtual": "Virtuelle Adapter (nicht in der Summe)",
+    "imported": "Importierte Daten",
+    "trafficMonitor": "TrafficMonitor"
+  },
+  "chart": {
+    "hours": "Letzte 24 Stunden",
+    "days": "Letzte 30 Tage",
+    "months": "Letzte 12 Monate",
+    "years": "Alle Jahre",
+    "partial": "Ein Teil des Zeitraums wurde nicht aufgezeichnet"
+  },
+  "empty": "Noch kein Datenverkehr aufgezeichnet.",
+  "emptyHint": "Die Summen beginnen mit der Aufzeichnung. Ist TrafficMonitor installiert, werden seine Tageswerte beim Start importiert.",
+  "readFailed": "Der Verlaufsordner konnte nicht gelesen werden; die Verkehrsdaten sind nicht verfügbar.",
+  "label": {
+    "year": "{year}",
+    "month": "{month}/{year}",
+    "dayTime": "{day}.{month}. {hour}:00"
+  }
+}

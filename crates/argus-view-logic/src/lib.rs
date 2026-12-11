@@ -28,6 +28,7 @@ pub mod search_fold;
 pub mod section_search;
 pub mod selection;
 pub mod taskbar_layout;
+pub mod traffic;
 pub mod units;
 pub mod update_notice;
 pub mod value_format;

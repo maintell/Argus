@@ -5,6 +5,7 @@ mod details;
 pub(in crate::frontend) mod history;
 pub(in crate::frontend) mod performance;
 pub(in crate::frontend) mod section_rail;
+pub(in crate::frontend) mod traffic;
 mod settings;
 mod vitals;
 pub(in crate::frontend) mod watch;
@@ -177,6 +178,7 @@ impl Desktop {
                     .into_any_element()
             }
             Page::Performance => self.performance_view(window, cx),
+            Page::Traffic => self.traffic_view(window, cx),
             Page::History => self.history_view(window, cx),
             Page::Components => self.components_view(window, cx),
             Page::Settings => self.settings_view(window, cx),

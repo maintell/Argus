@@ -19,6 +19,8 @@ use argus_core::Snapshot;
 use argus_core::history;
 #[cfg(any(windows, test))]
 use argus_core::history::HistoryRecorder;
+#[cfg(any(windows, test))]
+use argus_core::traffic::TrafficRecorder;
 #[cfg(windows)]
 use argus_core::power::PowerTracker;
 use argus_core::watch::{WatchAction, WatchError, WatchRecorder, WatchView};
@@ -446,6 +448,7 @@ impl Sampler {
                 let mut subscriber: Option<Channel<Snapshot>> = None;
                 let mut window: Option<Probe> = None;
                 let mut history: Option<HistoryRecorder> = None;
+                let mut traffic: Option<TrafficRecorder> = None;
                 let mut watch = WatchSlot::default();
                 let mut maintenance = Maintenance::start();
                 let mut history_options = history::HistoryOptions::default();
@@ -528,6 +531,9 @@ impl Sampler {
                         }
                         Ok(Control::PauseHistory(reply)) => {
                             drop(history.take());
+                            if let Some(mut rec) = traffic.take() {
+                                rec.stop();
+                            }
                             watch.pause();
                             maintenance.dir = None;
                             maintenance.barrier(reply);
@@ -548,10 +554,20 @@ impl Sampler {
                                 if let Some(mut recorder) = history.take() {
                                     recorder.stop(dir.is_none());
                                 }
-                                history = dir.map(|p| {
+                                if let Some(mut recorder) = traffic.take() {
+                                    recorder.stop();
+                                }
+                                history = dir.clone().map(|p| {
                                     let mut rec = HistoryRecorder::start(p);
                                     rec.configure(history_options.recording);
                                     rec
+                                });
+                                traffic = dir.map(|p| {
+                                    // One read of TrafficMonitor's days at start-up:
+                                    // the ledger is cheap and this keeps the page's
+                                    // numbers whole from the first draw.
+                                    let _ = argus_core::traffic::import_traffic_monitor(&p);
+                                    TrafficRecorder::start(argus_core::traffic::directory(&p))
                                 });
                             }
                             continue;
@@ -597,6 +613,9 @@ impl Sampler {
                     let snapshot = builder.seal();
                     rules.observe(&snapshot.processes);
                     if let Some(recorder) = &mut history {
+                        recorder.record(&snapshot);
+                    }
+                    if let Some(recorder) = &mut traffic {
                         recorder.record(&snapshot);
                     }
                     maintenance.tick(history_options, snapshot.timestamp, now, history.as_ref());
@@ -709,10 +728,12 @@ impl StorageController {
         options: history::HistoryOptions,
     ) -> Result<(), ClearHistoryError> {
         Self::pause_history(sampler, dir, recording_allowed, history_enabled, options)?;
-        let result = history::clear(dir).and_then(|()| {
-            WatchRecorder::delete_saved(dir)
-                .map_err(|_| io::Error::other("observation cleanup failed"))
-        });
+        let result = history::clear(dir)
+            .and_then(|()| argus_core::traffic::clear(dir))
+            .and_then(|()| {
+                WatchRecorder::delete_saved(dir)
+                    .map_err(|_| io::Error::other("observation cleanup failed"))
+            });
         Self::resume_history(
             sampler,
             dir,

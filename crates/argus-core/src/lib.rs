@@ -54,6 +54,7 @@ pub mod sessions;
 pub mod startup;
 pub mod system;
 pub mod theme;
+pub mod traffic;
 pub mod units;
 #[cfg(windows)]
 mod util;

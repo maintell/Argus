@@ -1,0 +1,30 @@
+{
+  "card": {
+    "today": "Hoy",
+    "week": "Esta semana",
+    "month": "Este mes",
+    "year": "Este año"
+  },
+  "rail": {
+    "physical": "Adaptadores físicos",
+    "network": "Adaptadores",
+    "virtual": "Adaptadores virtuales (fuera del total)",
+    "imported": "Datos importados",
+    "trafficMonitor": "TrafficMonitor"
+  },
+  "chart": {
+    "hours": "Últimas 24 horas",
+    "days": "Últimos 30 días",
+    "months": "Últimos 12 meses",
+    "years": "Todos los años",
+    "partial": "Parte del periodo no se registró"
+  },
+  "empty": "Todavía no hay tráfico registrado.",
+  "emptyHint": "Los totales empiezan al activar el registro. Si TrafficMonitor está instalado, sus registros diarios se importan al iniciar.",
+  "readFailed": "No se pudo leer la carpeta del historial; los registros de tráfico no están disponibles.",
+  "label": {
+    "year": "{year}",
+    "month": "{month}/{year}",
+    "dayTime": "{day}/{month} {hour}:00"
+  }
+}

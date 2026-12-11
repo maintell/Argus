@@ -1,0 +1,30 @@
+{
+  "card": {
+    "today": "Aujourd’hui",
+    "week": "Cette semaine",
+    "month": "Ce mois-ci",
+    "year": "Cette année"
+  },
+  "rail": {
+    "physical": "Cartes physiques",
+    "network": "Cartes",
+    "virtual": "Cartes virtuelles (hors total)",
+    "imported": "Données importées",
+    "trafficMonitor": "TrafficMonitor"
+  },
+  "chart": {
+    "hours": "24 dernières heures",
+    "days": "30 derniers jours",
+    "months": "12 derniers mois",
+    "years": "Toutes les années",
+    "partial": "Une partie de la période n’a pas été enregistrée"
+  },
+  "empty": "Aucun trafic enregistré pour l’instant.",
+  "emptyHint": "Les totaux démarrent avec l’enregistrement. Si TrafficMonitor est installé, ses relevés quotidiens sont importés au démarrage.",
+  "readFailed": "Le dossier d’historique n’a pas pu être lu ; les relevés de trafic sont indisponibles.",
+  "label": {
+    "year": "{year}",
+    "month": "{month}/{year}",
+    "dayTime": "{day}/{month} {hour}:00"
+  }
+}

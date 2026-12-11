@@ -1067,14 +1067,14 @@ impl Desktop {
                     });
             }
             _ => {
-                // Ctrl+1 to Ctrl+N, one digit per page.
+                // Ctrl+1 to Ctrl+9, one digit per page; Ctrl+0 is the tenth.
                 let ctrl_digits = div()
                     .flex()
                     .items_center()
                     .gap(px(4.))
                     .child(self.keycaps(&["Ctrl".into(), "1".into()], false, 0.))
                     .child("–")
-                    .child(self.keycaps(&[Page::ALL.len().to_string()], false, 0.))
+                    .child(self.keycaps(&["9".into()], false, 0.))
                     .into_any_element();
                 let keys = |keys: [&str; 2]| self.keycaps(&keys.map(String::from), false, 0.);
                 body = body

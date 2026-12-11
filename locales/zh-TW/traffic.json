@@ -1,0 +1,30 @@
+{
+  "card": {
+    "today": "今日",
+    "week": "本週",
+    "month": "本月",
+    "year": "今年"
+  },
+  "rail": {
+    "physical": "實體網卡",
+    "network": "網卡",
+    "virtual": "虛擬網卡（不計入合計）",
+    "imported": "匯入資料",
+    "trafficMonitor": "TrafficMonitor"
+  },
+  "chart": {
+    "hours": "最近 24 小時",
+    "days": "最近 30 天",
+    "months": "最近 12 個月",
+    "years": "全部年份",
+    "partial": "部分時段未記錄"
+  },
+  "empty": "尚無流量記錄。",
+  "emptyHint": "開啟記錄後開始累計；本機裝有 TrafficMonitor 時，會在啟動時匯入它的每日記錄。",
+  "readFailed": "無法讀取歷史目錄，流量記錄暫時不可用。",
+  "label": {
+    "year": "{year}",
+    "month": "{year} 年 {month} 月",
+    "dayTime": "{month} 月 {day} 日 {hour} 時"
+  }
+}

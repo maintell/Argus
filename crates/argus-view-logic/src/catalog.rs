@@ -26,6 +26,7 @@ pub fn register() {
                     "shell",
                     "startup",
                     "tasks",
+                    "traffic",
                     "updates"
                 ),
             );

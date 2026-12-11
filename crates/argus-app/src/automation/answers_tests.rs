@@ -97,6 +97,7 @@ fn machine() -> Fake {
         info: Arc::new(nic),
         rx: 2048,
         tx: 1024,
+        ..Default::default()
     }];
     snapshot.sessions = vec![LogonSession {
         id: 1,

@@ -1,0 +1,30 @@
+{
+  "card": {
+    "today": "今日",
+    "week": "今週",
+    "month": "今月",
+    "year": "今年"
+  },
+  "rail": {
+    "physical": "物理アダプター",
+    "network": "アダプター",
+    "virtual": "仮想アダプター（合計に含まない）",
+    "imported": "インポートしたデータ",
+    "trafficMonitor": "TrafficMonitor"
+  },
+  "chart": {
+    "hours": "過去 24 時間",
+    "days": "過去 30 日",
+    "months": "過去 12 か月",
+    "years": "すべての年",
+    "partial": "一部の期間は記録されていません"
+  },
+  "empty": "まだ通信量の記録がありません。",
+  "emptyHint": "記録を有効にすると集計が始まります。TrafficMonitor がインストールされていれば、起動時に日ごとの記録を取り込みます。",
+  "readFailed": "履歴フォルダーを読み取れないため、通信量の記録を表示できません。",
+  "label": {
+    "year": "{year}",
+    "month": "{year}年{month}月",
+    "dayTime": "{month}月{day}日 {hour}時"
+  }
+}

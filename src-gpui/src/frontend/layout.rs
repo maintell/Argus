@@ -52,6 +52,10 @@ fn search_fit_key(placeholder: &str, font_epoch: u32) -> String {
 /// The refresh rates on offer, in milliseconds.
 const INTERVALS: [u64; 4] = [500, 1000, 2000, 5000];
 
+/// The digit a page answers to: 1–9 for the first nine, 0 for the tenth.
+fn page_key(index: usize) -> usize {
+    if index + 1 == PAGES.len() { 0 } else { index + 1 }
+}
 /// The icon of a process view in the compact bar's menu.
 fn process_view_glyph(view: ProcessView) -> &'static str {
     match view {
@@ -421,7 +425,7 @@ impl Desktop {
             let name = &names[index];
             let chosen = index == selected;
             let control = SharedString::from(format!("page-nav-{page}"));
-            let title = tr!("shell.pageTitle", page = name.clone(), key = index + 1);
+            let title = tr!("shell.pageTitle", page = name.clone(), key = page_key(index));
             let has_dot = page == Page::Settings && update_waiting;
             let dot =
                 move || has_dot.then(|| div().absolute().size(px(6.)).rounded_full().bg(p.accent));

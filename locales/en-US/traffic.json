@@ -1,0 +1,30 @@
+{
+  "card": {
+    "today": "Today",
+    "week": "This week",
+    "month": "This month",
+    "year": "This year"
+  },
+  "rail": {
+    "physical": "Physical adapters",
+    "network": "Adapters",
+    "virtual": "Virtual adapters (not in the total)",
+    "imported": "Imported data",
+    "trafficMonitor": "TrafficMonitor"
+  },
+  "chart": {
+    "hours": "Last 24 hours",
+    "days": "Last 30 days",
+    "months": "Last 12 months",
+    "years": "All years",
+    "partial": "Part of this period was not recorded"
+  },
+  "empty": "No traffic recorded yet.",
+  "emptyHint": "Totals start once recording is on. If TrafficMonitor is installed, its daily records are imported at start-up.",
+  "readFailed": "The history folder could not be read, so traffic records are unavailable.",
+  "label": {
+    "year": "{year}",
+    "month": "{year}-{month}",
+    "dayTime": "{month}-{day} {hour}:00"
+  }
+}
