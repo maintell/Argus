@@ -4,6 +4,33 @@
 
 Alterações visíveis para o usuário em cada versão do Argus. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Este arquivo é traduzido do [registro de alterações em chinês simplificado](zh-CN.md), entrada por entrada.
 
+## [0.9.0] - 2026-12-11
+
+A v0.9.0 adiciona estatísticas de tráfego. A página “Tráfego” registra por hora os bytes recebidos e enviados de cada adaptador, e o topo lista os totais de hoje, desta semana, deste mês e deste ano. À direita, os quatro gráficos mostram as últimas 24 horas, os últimos 30 dias, os últimos 12 meses e todos os anos. O registro de tráfego fica no mesmo diretório do histórico e é mantido para sempre; se o TrafficMonitor estiver instalado, seus registros diários são importados na inicialização.
+
+Esta versão também adiciona o ajuste da posição do monitor da barra de tarefas, a pesquisa nos menus de Configurações e da página “Componentes” e as interfaces em português (Brasil) e turco. Quando outro software registra o próprio PawnIO, é possível confirmar a substituição pela versão oficial para usar os sensores do kernel. O monitor da barra de tarefas, o serviço privilegiado e a camada de coleta ficam mais estáveis sob carga alta, memória escassa e tempo limite de resposta do disco.
+
+### Novos recursos
+
+- **Totais de tráfego**: A página “Tráfego” registra por hora os bytes recebidos e enviados de cada adaptador, e o topo lista os totais de hoje, desta semana, deste mês e deste ano. À esquerda ficam os adaptadores, com o total dos adaptadores físicos no topo; os adaptadores virtuais aparecem à parte e não entram no total. Nos quatro gráficos à direita, o topo de cada coluna indica o total do período, e abaixo do gráfico ficam download, envio e total. Em “Dados e histórico → Totais de tráfego”, a opção vem ativada por padrão; ao desativar, os dados existentes são mantidos.
+- **Importar do TrafficMonitor**: É possível ler os registros diários do TrafficMonitor sem alterar, mover ou excluir o arquivo de origem. Os dias importados entram apenas no total dos adaptadores físicos; quando o Argus registrou o mesmo dia, vale o registro do Argus, e importar de novo não conta em dobro. O registro de tráfego fica no mesmo diretório do histórico e não está sujeito ao prazo de retenção do histórico.
+- **Tráfego acumulado dos adaptadores**: A visualização de rede em Desempenho lista os bytes recebidos e enviados por adaptador desde a inicialização do computador.
+- **Posição do monitor da barra de tarefas**: É possível arrastar o monitor da barra de tarefas com o ponteiro para ajustar a posição, ou definir em “Componentes → Monitor da barra de tarefas” o deslocamento em relação à bandeja ou à borda esquerda da barra de tarefas.
+- **Pesquisa em Configurações e Componentes**: Os menus laterais de Configurações e da página “Componentes” ganham um campo de pesquisa; digitar uma palavra-chave localiza ajustes, serviços e processos.
+- **Driver dos sensores do kernel**: Quando o serviço PawnIO registrado por outro software fica fora do diretório oficial, é possível confirmar e substituí-lo pela versão oficial para ativar os sensores do kernel; se o serviço for excluído ou revertido, ativar os sensores do kernel repara automaticamente e informa o motivo da falha de verificação e o caminho do software de terceiros.
+- **Português e turco**: A interface, o instalador e o registro de alterações agora estão disponíveis em português (Brasil) e turco; na pesquisa, İ, ı e i do turco são tratados como a mesma letra.
+
+### Correções
+
+- **Monitor da barra de tarefas**: No Windows 10, ele não se sobrepõe mais a “Notícias e interesses”; na barra de tarefas clássica, ativá-lo não empurra mais os botões de tarefa para fora da barra aos poucos; com a ocultação automática da barra de tarefas, mover o ponteiro para a borda da tela onde está o monitor também exibe a barra.
+- **Animação dos gráficos**: Quando a janela é aberta em segundo plano por Ctrl+Shift+Esc ou pela entrada do Gerenciador de Tarefas na barra de tarefas, a animação dos gráficos não cai mais para cerca de um quadro por segundo.
+- **Tensão dos núcleos da CPU**: As fontes de tensão do histórico foram completadas, e processadores como os da Intel voltam a exibir a curva de tensão na página Histórico.
+- **Local do histórico**: Após alterar o local do histórico como administrador, a gravação também funciona com permissões padrão; quando os registros não podem ser salvos ou sobram arquivos de migração, o Argus exibe um aviso.
+- **Aviso dos sensores do kernel**: Quando o caminho do driver não passa na verificação de segurança, o aviso indica o diretório e o motivo.
+- **Serviço privilegiado**: Reinicia sozinho após um encerramento inesperado e deixa de reiniciar após três falhas seguidas; ao ativar ou reparar a execução como administrador, espera por até dez segundos até que o software de segurança libere o programa recém-gravado.
+- **Alta carga e recuperação de falhas**: Um disco que demora a responder não bloqueia mais a thread de amostragem nem o início da substituição do Gerenciador de Tarefas; após a reinicialização da GPU e a falta de espaço em disco, o host e a renderização conseguem se recuperar; quando não é possível criar uma janela em uma sessão não interativa, o Argus retorna um erro em vez de encerrar com falha.
+- **Detalhes da interface**: Ao passar o ponteiro sobre botões com animação de ícone, não aparecem mais linhas brancas nas bordas do ícone; a interface se adapta a volumes muito grandes de processos e conexões, a layouts com muitos núcleos e a valores na casa de TB e Tbps.
+
 ## [0.8.0](https://github.com/Ray-lea/Argus/compare/v0.7.0...v0.8.0) - 2026-12-07
 
 A v0.8.0 adiciona acesso de IA, desativado por padrão. Quando ativado, clientes de IA locais podem consultar em modo somente leitura, via MCP, os dados de processos, desempenho, histórico, serviços e inicialização coletados pelo Argus para ajudar a identificar causas de lentidão, uso elevado de recursos e aquecimento. As atualizações no aplicativo agora adicionam uma assinatura pós-quântica ML-DSA-65 junto à assinatura Ed25519 para verificar a origem e a integridade dos instaladores e das notas da versão. Nesta versão, a instalação da atualização ainda depende da assinatura Ed25519, e o resultado da verificação pós-quântica é registrado no log de diagnóstico. Versões futuras exigirão a aprovação de ambas as assinaturas, de modo que, mesmo se um computador quântico quebrar o Ed25519, essa assinatura sozinha não bastará para forjar uma atualização.

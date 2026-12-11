@@ -4,6 +4,33 @@
 
 Her Argus sürümündeki kullanıcının görebileceği değişiklikler. Sürümler [Anlamsal Sürümleme](https://semver.org/) kurallarına uyar. Bu dosya, [Basitleştirilmiş Çince değişiklik günlüğünden](zh-CN.md) madde madde çevrilmiştir.
 
+## [0.9.0] - 2026-12-11
+
+v0.9.0, trafik toplamlarını sunar. “Trafik” sayfası her bağdaştırıcının indirme ve yükleme trafiğini saatlik kaydeder ve üstte bugünün, bu haftanın, bu ayın ve bu yılın toplamlarını listeler. Sağdaki dört grafik son 24 saati, son 30 günü, son 12 ayı ve tüm yılları gösterir. Trafik kaydı, geçmişle aynı klasörde tutulur ve kalıcı olarak saklanır. TrafficMonitor kuruluysa günlük kayıtları başlangıçta içe aktarılır.
+
+Bu sürüm ayrıca görev çubuğu izleyicisinin konumunun ayarlanmasını, Ayarlar ile “Bileşenler” sayfası menülerindeki aramayı ve Portekizce (Brezilya) ile Türkçe arayüzü ekler. Başka bir programın kendi kaydettiği PawnIO hizmeti onaylandıktan sonra resmi sürümle değiştirilerek çekirdek sensörleri açılabilir. Görev çubuğu izleyicisi, ayrıcalıklı hizmet ve veri toplama katmanı yüksek yük, bellek darlığı ve disk yanıtı zaman aşımından sonra daha kararlı çalışır.
+
+### Yeni özellikler
+
+- **Trafik toplamları**: “Trafik” sayfası her bağdaştırıcının indirme ve yükleme trafiğini saatlik kaydeder ve üstte bugünün, bu haftanın, bu ayın ve bu yılın toplamlarını listeler. Solda bağdaştırıcılar listelenir: fiziksel bağdaştırıcıların toplamı en üstte yer alır; sanal bağdaştırıcılar ayrı listelenir ve toplama dahil edilmez. Sağdaki dört grafiğin her biri çubuklarının üstünde o dönemin toplamını gösterir; altında indirme, yükleme ve toplam ayrı ayrı listelenir. “Ayarlar → Veriler ve geçmiş → Trafik toplamları” varsayılan olarak açıktır; kapatıldığında var olan veriler korunur.
+- **TrafficMonitor'ü içe aktarma**: TrafficMonitor'ün günlük kayıtlarını okur; yalnızca kaynak dosyayı okur, değiştirmez, taşımaz veya silmez. İçe aktarılan günler yalnızca fiziksel bağdaştırıcı toplamına sayılır; Argus aynı günü kendisi de kaydettiyse Argus'un kaydı önceliklidir ve yeniden içe aktarma iki kez saymaz. Trafik kaydı geçmişle aynı klasördedir ve geçmişin saklama süresiyle sınırlı değildir.
+- **Bağdaştırıcı toplam trafiği**: Performans sayfasındaki bağdaştırıcı görünümü, açılıştan bu yana her bağdaştırıcının aldığı ve gönderdiği baytları listeler.
+- **Görev çubuğu izleyicisinin konumu**: Görev çubuğu izleyicisini işaretçiyle sürükleyerek taşıyın; konumunu “Bileşenler → Görev çubuğu izleyicisi” altında sistem tepsisine veya görev çubuğunun sol kenarına olan uzaklıkla da ayarlayın.
+- **Ayarlar ve Bileşenler'de arama**: Ayarlar sayfasının ve “Bileşenler” sayfasının sol menüsüne arama kutusu eklendi; bir anahtar sözcük yazarak ayarları, hizmetleri ve işlemleri bulun.
+- **Çekirdek sensör sürücüsü**: Başka bir programın kendi kaydettiği PawnIO hizmeti resmi klasörün dışındaysa onaylandıktan sonra resmi sürümle değiştirilerek çekirdek sensörleri açılabilir. Hizmet silinir veya eski hâline döndürülürse çekirdek sensörleri açılırken otomatik onarılır; doğrulamanın neden başarısız olduğu ve üçüncü taraf yolu açıklanır.
+- **Portekizce ve Türkçe**: Arayüz, yükleyici ve değişiklik günlüğü artık Portekizce (Brezilya) ve Türkçe olarak da kullanılabilir; aramada Türkçedeki İ, ı ve i aynı harf sayılır.
+
+### Düzeltmeler
+
+- **Görev çubuğu izleyicisi**: Windows 10'da artık “Haberler ve ilgi alanları” ile çakışmıyor. Klasik görev çubuğunda açıkken görev düğmeleri artık yavaş yavaş görev çubuğundan dışarı itilmiyor. Görev çubuğu otomatik gizlendiğinde işaretçi görev çubuğu izleyicisinin bulunduğu ekran kenarına taşındığında da görev çubuğu görünür.
+- **Eğri animasyonları**: Program arka plandayken pencere Ctrl+Shift+Esc veya görev çubuğundaki Görev Yöneticisi girişiyle açıldığında eğri animasyonları artık saniyede yaklaşık bir kareye düşmüyor.
+- **CPU çekirdek voltajı**: Geçmiş için voltaj kaynağı tamamlandı; Intel gibi işlemciler Geçmiş sayfasında voltaj eğrisini normal gösteriyor.
+- **Geçmiş konumu**: Geçmiş konumu yönetici olarak değiştirildikten sonra standart izinlerle de yazılabilir; kayıtlar kaydedilemediğinde ve taşımadan geriye dosyalar kaldığında bir uyarı gösterilir.
+- **Çekirdek sensör bildirimi**: Sürücü yolu güvenlik denetiminden geçmediğinde bildirim, klasörü ve nedeni belirtir.
+- **Ayrıcalıklı hizmet**: Beklenmedik şekilde sona erdikten sonra otomatik yeniden başlar ve üst üste üç kez başarısız olduktan sonra yeniden başlamayı bırakır. Yönetici başlatıcısı etkinleştirilirken veya onarılırken, güvenlik yazılımının az önce yazılan program dosyasını bırakması için en fazla on saniye beklenir.
+- **Yüksek yük ve kurtarma**: Tek bir diskte yanıt zaman aşımı olduğunda örnekleme iş parçacığı ve Görev Yöneticisi değiştirmesinin başlatılması artık engellenmiyor. GPU sıfırlamasından ve disk alanı yetersizliğinden sonra ana süreç ile çizim kendini toparlar. Etkileşimsiz bir oturumda pencere oluşturulamadığında çöküp kapanmak yerine bir hata döndürülür.
+- **Arayüz ayrıntıları**: Bir düğmenin üzerine gelindiğinde simge animasyonu oynarken simgenin kenarlarında artık beyaz bir çizgi görünmüyor. Arayüz çok büyük işlem ve bağlantı sayılarına, çok çekirdekli düzenlere ve TB ile Tbps düzeyindeki değerlere uyum sağlıyor.
+
 ## [0.8.0](https://github.com/Ray-lea/Argus/compare/v0.7.0...v0.8.0) - 2026-12-07
 
 v0.8.0, varsayılan olarak kapalı olan yapay zekâ erişimini sunar. Etkinleştirildiğinde yerel yapay zekâ istemcileri, Argus'un topladığı işlem, performans, geçmiş, hizmet ve başlangıç verilerini MCP ile sorgulayabilir. Bu salt okunur erişim, yavaşlamaların, yüksek kaynak kullanımının ve ısınmanın nedenlerini bulmaya yardımcı olabilir. Uygulama içi güncellemeler artık yükleyicilerin ve sürüm notlarının kaynağını ve bütünlüğünü doğrulamak için Ed25519'un yanında kuantum sonrası ML-DSA-65 imzası da kullanıyor. Bu sürümde bir güncellemenin yüklenip yüklenmeyeceğini yine Ed25519 imzası belirler. Argus, kuantum sonrası doğrulamanın sonucunu tanılama günlüğüne yazar. Gelecek sürümler iki imzanın da geçmesini zorunlu kılacak; böylece Ed25519'u kırabilen bir kuantum bilgisayar bile yalnızca bu imzayla bir güncellemeyi taklit edemeyecek.

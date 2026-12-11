@@ -4,6 +4,33 @@
 
 User-visible changes in each Argus release. Versions follow [Semantic Versioning](https://semver.org/). This file is translated from the [Simplified Chinese changelog](zh-CN.md), entry for entry.
 
+## [0.9.0] - 2026-12-11
+
+v0.9.0 introduces traffic totals. The Traffic page records each adapter’s received and sent traffic by hour, and lists today’s, this week’s, this month’s and this year’s totals at the top. The four charts on the right show the last 24 hours, the last 30 days, the last 12 months and all years. The traffic ledger sits in the same folder as the history and is kept permanently. If TrafficMonitor is installed, Argus imports its daily records at start-up.
+
+This release also adds position adjustment for the taskbar monitor, search in the menus of Settings and Components, and Portuguese (Brazil) and Turkish interfaces. Kernel sensors can be turned on by confirming a PawnIO service that another program registered itself and replacing it with the official version. The taskbar monitor, the privileged service and data collection stay stable through heavy load, memory pressure and disk response timeouts.
+
+### Features
+
+- **Traffic totals**: The Traffic page records each adapter’s received and sent traffic by hour and lists today’s, this week’s, this month’s and this year’s totals at the top. Adapters are listed on the left: physical adapters are totaled at the top, while virtual adapters are listed separately and not counted in the total. Each of the four charts on the right marks the period’s total above its bars, with download, upload and total listed below. “Settings → Data and history → Traffic totals” is on by default; turning it off keeps the existing records.
+- **Import TrafficMonitor**: Argus reads TrafficMonitor’s daily records and leaves the source files unchanged, unmoved and undeleted. Imported days count only toward the physical adapter total. Where TrafficMonitor and Argus both recorded the same day, Argus’s own record takes precedence, and importing again never counts twice. The traffic ledger shares the history folder and is not limited by the history retention period.
+- **Network adapter totals**: On Performance, the network adapter view lists the bytes each adapter has received and sent since start-up.
+- **Taskbar monitor position**: Drag the taskbar monitor with the pointer to move it, or set its offset from the tray or the taskbar’s left edge under “Components → Taskbar monitor”.
+- **Search in Settings and Components**: The left menu in Settings and on the Components page now has a search box; type a keyword to locate settings, services and processes.
+- **Kernel sensor driver**: When a PawnIO service that another program registered itself lies outside the official folder, confirm it and replace it with the official version to turn on kernel sensors. If the service is deleted or reverted, turning on kernel sensors repairs it automatically and explains why validation failed and which third-party path was found.
+- **Portuguese and Turkish**: The interface, installer and changelog are now available in Portuguese (Brazil) and Turkish. When searching, İ, ı and i in Turkish count as the same letter.
+
+### Fixes
+
+- **Taskbar monitor**: On Windows 10, it no longer overlaps “News and interests”. On the classic taskbar, task buttons are no longer gradually pushed off the taskbar once it is on. When the taskbar hides automatically, moving the pointer to the screen edge where the taskbar monitor sits still reveals the taskbar.
+- **Chart animations**: When the window is opened from the background with Ctrl+Shift+Esc or the Task Manager entry on the taskbar, chart animations no longer fall to about one frame per second.
+- **CPU core voltage**: The voltage source is now recorded in history, so processors such as Intel’s show the voltage curve on the History page.
+- **History location**: After changing the history location as administrator, standard privileges can now write to it. Argus shows a notice when records cannot be saved and when files are left behind after the move.
+- **Kernel sensor notice**: When the driver path fails the security check, the notice names the folder and the reason.
+- **Privileged service**: It restarts automatically after an unexpected exit and stops restarting after three failures in a row. When enabling or repairing the administrator launcher, it waits up to ten seconds for security software to release the program file just written.
+- **High load and recovery**: A disk response timeout on a single disk no longer blocks the sampling thread or the launch of the Task Manager replacement. The host and renderer recover after a GPU reset or when disk space runs out. When a window cannot be created in a non-interactive session, Argus returns an error instead of crashing.
+- **Interface details**: When a button plays its icon animation on hover, no white line appears at the icon’s edges. The interface now handles very large numbers of processes and connections, many-core layouts and values in the TB and Tbps ranges.
+
 ## [0.8.0](https://github.com/Ray-lea/Argus/compare/v0.7.0...v0.8.0) - 2026-12-07
 
 v0.8.0 introduces AI access, disabled by default. When enabled, local AI clients can use MCP to query the process, performance, history, service and startup data collected by Argus. This read-only access can help identify the causes of slowdowns, high resource usage and heat. In-app updates now use a post-quantum ML-DSA-65 signature alongside Ed25519 to verify the origin and integrity of installers and release notes. In this release, the Ed25519 signature still determines whether an update is installed. Argus writes the post-quantum verification result to the diagnostic log. Future versions will require both signatures to pass, so even a quantum computer capable of breaking Ed25519 could not forge an update with that signature alone.
