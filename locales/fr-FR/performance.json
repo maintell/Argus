@@ -537,7 +537,9 @@
       "ipv4": "adresse IPv4",
       "ipv6": "adresse IPv6",
       "mac": "adresse physique"
-    }
+    },
+    "totalReceive": "Total reçu",
+    "totalSend": "Total envoyé"
   },
   "gpu": {
     "utilizationHint": "L’utilisation globale se base sur le moteur le plus sollicité, complété par les mesures des processus et du pilote. Les sources peuvent couvrir des activités et des périodes différentes.",

@@ -1,6 +1,7 @@
 //! Network adapter performance view and copyable IP/MAC address lists.
 use super::super::super::*;
 use super::{Device, MAIN_MIN, missing, split};
+use crate::frontend::units::{ByteUnit, ByteUnitExt};
 use charts::{ChartHeight, Line, Look, MetricFormat, RateScale, Scale};
 
 #[derive(Clone, Copy)]
@@ -218,6 +219,16 @@ impl Desktop {
                 } else {
                     missing()
                 }),
+            ),
+            // Bytes since the adapter started, straight from the interface
+            // table: no extra query, the sample already carries them.
+            (
+                label("performance.network.totalReceive"),
+                plain(ByteUnit::current().size(nic.rx_total as f64)),
+            ),
+            (
+                label("performance.network.totalSend"),
+                plain(ByteUnit::current().size(nic.tx_total as f64)),
             ),
             (label("performance.network.ipv4"), ipv4),
             (label("performance.network.ipv6"), ipv6),

@@ -532,7 +532,9 @@
       "ipv4": "IPv4-Adresse",
       "ipv6": "IPv6-Adresse",
       "mac": "Physikalische Adresse"
-    }
+    },
+    "totalReceive": "Insgesamt empfangen",
+    "totalSend": "Insgesamt gesendet"
   },
   "gpu": {
     "utilizationHint": "Die Gesamtauslastung basiert auf der am stärksten ausgelasteten Engine, ergänzt um Prozess- und Treiberwerte. Die Quellen können unterschiedliche Aktivitäten und Zeiträume erfassen.",

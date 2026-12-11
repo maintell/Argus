@@ -529,7 +529,9 @@
       "ipv4": "IPv4 address",
       "ipv6": "IPv6 address",
       "mac": "physical address"
-    }
+    },
+    "totalReceive": "Total received",
+    "totalSend": "Total sent"
   },
   "gpu": {
     "utilizationHint": "Overall usage is based on the busiest engine, supplemented by process and driver readings. Sources may cover different activity and intervals.",

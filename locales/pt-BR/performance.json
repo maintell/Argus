@@ -537,7 +537,9 @@
       "ipv4": "endereço IPv4",
       "ipv6": "endereço IPv6",
       "mac": "endereço físico"
-    }
+    },
+    "totalReceive": "Total recebido",
+    "totalSend": "Total enviado"
   },
   "gpu": {
     "utilizationHint": "O uso geral baseia-se no mecanismo mais ocupado, complementado por leituras de processos e do driver. As fontes podem cobrir atividades e intervalos diferentes.",

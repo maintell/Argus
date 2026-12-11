@@ -529,7 +529,9 @@
       "ipv4": "IPv4 adresi",
       "ipv6": "IPv6 adresi",
       "mac": "Fiziksel adres"
-    }
+    },
+    "totalReceive": "Toplam alınan",
+    "totalSend": "Toplam gönderilen"
   },
   "gpu": {
     "utilizationHint": "Genel kullanım, en yoğun altyapıya dayanır ve işlem ile sürücü değerleriyle tamamlanır. Kaynaklar farklı etkinlikleri ve aralıkları kapsayabilir.",

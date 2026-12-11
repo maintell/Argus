@@ -537,7 +537,9 @@
       "ipv4": "dirección IPv4",
       "ipv6": "dirección IPv6",
       "mac": "dirección física"
-    }
+    },
+    "totalReceive": "Total recibido",
+    "totalSend": "Total enviado"
   },
   "gpu": {
     "utilizationHint": "El uso total se basa en el motor más ocupado y se complementa con lecturas de los procesos y del controlador. Las fuentes pueden cubrir distintas actividades e intervalos.",

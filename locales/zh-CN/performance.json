@@ -517,7 +517,9 @@
       "ipv4": " IPv4 地址",
       "ipv6": " IPv6 地址",
       "mac": "物理地址"
-    }
+    },
+    "totalReceive": "累计接收",
+    "totalSend": "累计发送"
   },
   "gpu": {
     "utilizationHint": "整体占用取最忙引擎，并参考进程和驱动读数。各来源的统计范围和时段可能不同。",
