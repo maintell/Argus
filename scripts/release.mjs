@@ -285,11 +285,6 @@ function parseVersion(text) {
   );
 }
 
-function formatVersion(v) {
-  const revision = v.revision ? `.${v.revision}` : "";
-  return `${v.major}.${v.minor}.${v.patch}${revision}${v.pre.length ? `-${v.pre.join(".")}` : ""}`;
-}
-
 /** SemVer precedence (§11), with this fork's revision after the three numbers. */
 function compare(a, b) {
   for (const key of ["major", "minor", "patch", "revision"]) if (a[key] !== b[key]) return a[key] - b[key];
