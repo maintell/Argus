@@ -244,6 +244,8 @@ Using `0.3.4+583.g4c638d7` preserves the same version precedence as `0.3.4`, whe
 
 The release workflow clears `ARGUS_BUILD_METADATA` before building and verifies the EXE version after silent install. Local builds can also set this variable or leave it empty to omit metadata.
 
+This fork's revision reaches only the program's file version and the interface (`0.8.0.1`): a released installer's file name and uninstall entry use the three-part version (`Argus_0.8.0_x64-setup.exe`), while a test build's file name carries the full build identifier. The workflow checks the EXE's `ProductVersion` against `revision` in `resources/app.json`.
+
 The bundler reads the actual EXE version and build type via the windowless `--argus-build-info` flag and rejects debug binaries or version mismatches.
 
 ## Changelog Content

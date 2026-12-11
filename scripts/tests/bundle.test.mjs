@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { renderInstaller, validateBuildInfo } from "../bundle.mjs";
+import { installerFileName, renderInstaller, validateBuildInfo } from "../bundle.mjs";
 import { parseArchFlag, resolveWindowsTarget, verifyPeArchitecture } from "../lib/windows-target.mjs";
 test("installer escapes paths and carries native updater restart flags", () => {
   const text = renderInstaller(
@@ -39,10 +39,20 @@ test("installer keeps artifact metadata visible and package precedence separate"
   assert.ok(text.includes('!define VERSIONWITHBUILD "1.2.3.672"'));
   assert.ok(text.includes('"ProductVersion" "${DISPLAYVERSION}"'));
   assert.ok(text.includes('"DisplayVersion" "${VERSION}"'));
-  for (const change of [{version:"1.2.4"}, {buildKind:"development"}, {buildKind:"stable"}, {build:"1.2.3+../escape"}, {build:"1.2.3+a..b"}, {fileVersion:"1.2.3.65536"}, {fileVersion:"1.2.4.672"}])
+  for (const change of [{version:"1.2.4"}, {buildKind:"development"}, {buildKind:"stable"}, {build:"1.2.3+../escape"}, {build:"1.2.3+a..b"}, {build:"1.2.3.4.5"}, {fileVersion:"1.2.3.65536"}, {fileVersion:"1.2.4.672"}])
     assert.throws(() => validateBuildInfo({...build,...change}, "1.2.3"));
   validateBuildInfo({version:"1.2.3",build:"1.2.3",buildKind:"stable",fileVersion:"1.2.3.0"}, "1.2.3");
+  // This fork's revision right of the version, in a release and in a test build.
+  validateBuildInfo({version:"1.2.3",build:"1.2.3.4",buildKind:"stable",fileVersion:"1.2.3.4"}, "1.2.3");
+  validateBuildInfo({version:"1.2.3",build:"1.2.3.4+672.g1234567",buildKind:"test",fileVersion:"1.2.3.4"}, "1.2.3");
   validateBuildInfo({version:"1.2.4-beta.1",build:"1.2.4-beta.1",buildKind:"test",fileVersion:"1.2.4.0"}, "1.2.4-beta.1");
+});
+
+test("installer file names carry the three-part version when released", () => {
+  const release = { version: "1.2.3", build: "1.2.3.4", buildKind: "stable", fileVersion: "1.2.3.4" };
+  const test = { version: "1.2.3", build: "1.2.3.4+672.g1234567", buildKind: "test", fileVersion: "1.2.3.4" };
+  assert.equal(installerFileName("Argus", release, "1.2.3", "x64"), "Argus_1.2.3_x64-setup.exe");
+  assert.equal(installerFileName("Argus", test, "1.2.3", "x64"), "Argus_1.2.3.4+672.g1234567_x64-setup.exe");
 });
 
 test("installer supports native arm64 target metadata and PE machine checks", () => {

@@ -11,9 +11,13 @@ const root = resolve(import.meta.dirname, "..");
 export function validateBuildInfo(info, version) {
   if (info?.version !== version || !["stable", "test"].includes(info.buildKind))
     throw Error("Installer requires a release-profile executable with the expected package version");
-  const suffix = typeof info.build === "string" && info.build.startsWith(version + "+") ? info.build.slice(version.length + 1) : null;
-  if (info.build !== version && (suffix === null || !suffix.split(".").every(part => /^[0-9A-Za-z-]+$/.test(part))))
-    throw Error("Invalid executable display version");
+  // This fork shows its own revision right of the upstream version and a test
+  // build adds the commit after a plus: `0.8.0.1` and `0.8.0.1+1708.g4c93c04`.
+  const [shown, metadata, ...extra] = typeof info.build === "string" ? info.build.split("+") : [""];
+  const revision = shown.startsWith(version) ? shown.slice(version.length) : null;
+  const named = revision !== null && /^(?:\.[0-9]+)?$/.test(revision);
+  const suffixed = metadata === undefined || metadata.split(".").every(part => /^[0-9A-Za-z-]+$/.test(part));
+  if (!named || !suffixed || extra.length) throw Error("Invalid executable display version");
   if (info.buildKind !== (info.build.includes("+") || version.includes("-") ? "test" : "stable"))
     throw Error("Executable build type does not match its version");
   const parts = typeof info.fileVersion === "string" ? info.fileVersion.split(".") : [];
@@ -104,6 +108,16 @@ function readCrossVersionInfo(binary, version) {
   return validateBuildInfo({ version, build: parsed.build, buildKind, fileVersion: parsed.fileVersion }, version);
 }
 
+/**
+ * The installer's file name: a release names the three-part version, so the
+ * published asset is `Argus_<version>_x64-setup.exe`; a test build names its
+ * full identifier, which keeps several of them apart.
+ */
+export function installerFileName(productName, build, version, arch) {
+  const named = build.buildKind === "stable" ? version : build.build;
+  return `${productName}_${named}_${arch}-setup.exe`;
+}
+
 export function bundle(argv = process.argv.slice(2)) {
   if (process.platform !== "win32")
     throw Error("Native installer packaging currently supports Windows.");
@@ -118,7 +132,7 @@ export function bundle(argv = process.argv.slice(2)) {
   verifyPeArchitecture(image, target.arch);
   verifyComctl32Imports(image, readFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "comctl32.dll")));
   const build = target.cross ? readCrossVersionInfo(binary, version) : readBuildInfo(binary, version);
-  const output = join(profileDir, `bundle/nsis/${metadata.productName}_${build.build}_${target.arch}-setup.exe`);
+  const output = join(profileDir, `bundle/nsis/${installerFileName(metadata.productName, build, version, target.arch)}`);
   const directory = join(profileDir, `nsis/${target.arch}`);
   mkdirSync(directory, { recursive: true });
   mkdirSync(dirname(output), { recursive: true });
