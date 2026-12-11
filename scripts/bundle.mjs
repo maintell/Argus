@@ -59,7 +59,10 @@ export function renderInstaller(metadata, paths) {
     compression: "lzma",
     manufacturer: metadata.publisher,
     product_name: metadata.productName,
-    version: metadata.version,
+    // This fork releases the upstream version plus its revision (0.8.0.1), so
+    // the installer, its uninstall entry and the upgrade check all name that
+    // version; only `version_with_build` stays the four-number file version.
+    version: paths.build?.build ?? metadata.version,
     display_version: paths.build?.build ?? metadata.version,
     version_with_build: paths.build?.fileVersion ?? metadata.version.split(/[-+]/)[0] + ".0",
     homepage: metadata.homepage,
@@ -109,12 +112,12 @@ function readCrossVersionInfo(binary, version) {
 }
 
 /**
- * The installer's file name: a release names the three-part version, so the
- * published asset is `Argus_<version>_x64-setup.exe`; a test build names its
- * full identifier, which keeps several of them apart.
+ * The installer's file name, which carries the released version: the upstream
+ * version plus this fork's revision (`Argus_0.8.0.1_x64-setup.exe`), or a test
+ * build's full identifier.
  */
 export function installerFileName(productName, build, version, arch) {
-  const named = build.buildKind === "stable" ? version : build.build;
+  const named = build.build ?? version;
   return `${productName}_${named}_${arch}-setup.exe`;
 }
 

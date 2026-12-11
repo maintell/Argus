@@ -34,7 +34,7 @@ test("installer keeps artifact metadata visible and package precedence separate"
   assert.equal(validateBuildInfo(build, "1.2.3"), build);
   const text = renderInstaller({ productName: "Argus", publisher: "Test", version: "1.2.3", homepage: "https://example.com", identifier: "dev.argus.test", copyright: "Test" },
     { build, binary: "C:/test/argus.exe", output: "C:/test/setup.exe", icon: "C:/test/icon.ico", hooks: "C:/test/hooks.nsh", sizeKiB: 10 });
-  assert.ok(text.includes('!define VERSION "1.2.3"'));
+  assert.ok(text.includes('!define VERSION "1.2.3+672.g1234567"'));
   assert.ok(text.includes('!define DISPLAYVERSION "1.2.3+672.g1234567"'));
   assert.ok(text.includes('!define VERSIONWITHBUILD "1.2.3.672"'));
   assert.ok(text.includes('"ProductVersion" "${DISPLAYVERSION}"'));
@@ -48,10 +48,10 @@ test("installer keeps artifact metadata visible and package precedence separate"
   validateBuildInfo({version:"1.2.4-beta.1",build:"1.2.4-beta.1",buildKind:"test",fileVersion:"1.2.4.0"}, "1.2.4-beta.1");
 });
 
-test("installer file names carry the three-part version when released", () => {
+test("installer file names carry the released version, revision included", () => {
   const release = { version: "1.2.3", build: "1.2.3.4", buildKind: "stable", fileVersion: "1.2.3.4" };
   const test = { version: "1.2.3", build: "1.2.3.4+672.g1234567", buildKind: "test", fileVersion: "1.2.3.4" };
-  assert.equal(installerFileName("Argus", release, "1.2.3", "x64"), "Argus_1.2.3_x64-setup.exe");
+  assert.equal(installerFileName("Argus", release, "1.2.3", "x64"), "Argus_1.2.3.4_x64-setup.exe");
   assert.equal(installerFileName("Argus", test, "1.2.3", "x64"), "Argus_1.2.3.4+672.g1234567_x64-setup.exe");
 });
 

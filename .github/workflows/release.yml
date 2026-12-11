@@ -98,12 +98,10 @@ jobs:
           }
           $entry = Get-ItemProperty $key
           if ($entry.DisplayVersion -ne $env:VERSION) { throw "卸载项的版本是 $($entry.DisplayVersion)" }
-          # The program shows this fork's revision after the version (0.9.0.1);
-          # the installer's name and the uninstall entry carry the three parts.
-          $revision = (Get-Content resources/app.json -Raw | ConvertFrom-Json).revision
-          $expected = if ($null -ne $revision) { "$($env:VERSION).$revision" } else { $env:VERSION }
+          # The tag names the released version: the upstream version plus this
+          # fork's revision (0.9.0.1), which the program shows and the installer writes.
           $shown = (Get-Item (Join-Path $dir "argus.exe")).VersionInfo.ProductVersion
-          if ($shown -ne $expected) { throw "argus.exe 的版本是 $shown，应为 $expected" }
+          if ($shown -ne $env:VERSION) { throw "argus.exe 的版本是 $shown，应为 $env:VERSION" }
           node scripts/uninstall-smoke.mjs $dir
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

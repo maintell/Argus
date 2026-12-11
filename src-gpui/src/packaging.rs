@@ -20,8 +20,10 @@ pub fn run_mode() -> Option<i32> {
             Some(0)
         }
         Some("--argus-build-info") => Some(87),
+        // The installer's own version, revision included: the uninstall entry
+        // it compares against carries the same form.
         Some("--argus-compare-version") => Some(compare_version(
-            env!("CARGO_PKG_VERSION"),
+            env!("ARGUS_VERSION"),
             args.get(1).map(String::as_str),
         )),
         Some("--argus-refresh-icons") => Some(if args.len() == 1 {
@@ -121,17 +123,31 @@ fn links_in(folder: &std::path::Path) -> Vec<std::path::PathBuf> {
         .collect()
 }
 
+/// A version an installer may meet: SemVer, or this fork's release as its
+/// upstream version plus the revision (`0.8.0.1`), which SemVer has no room for.
+fn release_version(value: &str) -> Option<(semver::Version, u64)> {
+    if let Ok(version) = semver::Version::parse(value) {
+        return Some((version, 0));
+    }
+    let (upstream, revision) = value.rsplit_once('.')?;
+    Some((semver::Version::parse(upstream).ok()?, revision.parse().ok()?))
+}
+
 fn compare_version(current: &str, installed: Option<&str>) -> i32 {
-    match installed.and_then(|value| semver::Version::parse(value).ok()) {
-        Some(installed) => match semver::Version::parse(current)
-            .unwrap()
-            .cmp_precedence(&installed)
-        {
+    let Some((installed, installed_revision)) = installed.and_then(release_version) else {
+        return 1;
+    };
+    let Some((current, current_revision)) = release_version(current) else {
+        return 1;
+    };
+    match current.cmp_precedence(&installed) {
+        std::cmp::Ordering::Equal => match current_revision.cmp(&installed_revision) {
             std::cmp::Ordering::Equal => 0,
             std::cmp::Ordering::Greater => 1,
             std::cmp::Ordering::Less => 2,
         },
-        None => 1,
+        std::cmp::Ordering::Greater => 1,
+        std::cmp::Ordering::Less => 2,
     }
 }
 
@@ -148,6 +164,17 @@ mod tests {
         assert_eq!(compare_version("0.4.1", Some("0.4.0+672.g1234567")), 1);
         assert_eq!(compare_version("0.4.1-beta.1", Some("0.4.1")), 2);
         assert_eq!(compare_version("0.4.1", Some("0.4.1-beta.1")), 1);
+    }
+
+    #[test]
+    fn installer_compares_this_forks_revision_after_the_version() {
+        use super::compare_version;
+        assert_eq!(compare_version("0.8.0.1", Some("0.8.0.1")), 0);
+        assert_eq!(compare_version("0.8.0.2", Some("0.8.0.1")), 1);
+        assert_eq!(compare_version("0.8.0.1", Some("0.8.0.2")), 2);
+        assert_eq!(compare_version("0.8.0.1", Some("0.8.0")), 1);
+        assert_eq!(compare_version("0.8.0", Some("0.8.0.1")), 2);
+        assert_eq!(compare_version("0.9.0.1", Some("0.8.0.9")), 1);
     }
 
     #[test]

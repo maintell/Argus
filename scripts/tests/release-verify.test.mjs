@@ -7,18 +7,20 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const version = "1.2.3";
+const upstream = "1.2.3";
+const revision = 4;
+const version = `${upstream}.${revision}`;
 const tag = `v${version}`;
 const tagRef = `refs/tags/${tag}^{commit}`;
 
 // A complete release in memory lets the CLI reach Git without a checkout,
 // a tag, an executable or a real signing configuration.
 const files = {
-  "Cargo.toml": `[workspace]\nmembers = ["app"]\n[workspace.package]\nversion = "${version}"\n`,
+  "Cargo.toml": `[workspace]\nmembers = ["app"]\n[workspace.package]\nversion = "${upstream}"\n`,
   "app/Cargo.toml": '[package]\nname = "app"\nversion.workspace = true\n',
-  "Cargo.lock": `[[package]]\nname = "app"\nversion = "${version}"\n`,
-  "package.json": JSON.stringify({ version }, null, 2),
-  "resources/app.json": JSON.stringify({ version, updater: { pubkey: "fixture" } }, null, 2),
+  "Cargo.lock": `[[package]]\nname = "app"\nversion = "${upstream}"\n`,
+  "package.json": JSON.stringify({ version: upstream }, null, 2),
+  "resources/app.json": JSON.stringify({ version: upstream, revision, updater: { pubkey: "fixture" } }, null, 2),
   "resources/changelog.json": JSON.stringify({ languages: [{ locale: "en-US" }] }),
   "changelog/en-US.md": `## ${version} - 2026-01-10\n\n### Fixes\n\n- Example change.\n`,
 };

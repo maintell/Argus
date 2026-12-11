@@ -18,8 +18,13 @@ const TYPES = ["feat", "fix", "perf", "refactor", "docs", "style", "test", "buil
 const MAX_HEADER = 100;
 const HEADER =
   /^(?<type>[a-z]+)(?:\((?<scope>[a-z0-9][a-z0-9-]*(?:,[a-z0-9][a-z0-9-]*)*)\))?(?<bang>!)?: (?<subject>\S.*)$/;
+/**
+ * The upstream version, and after it this fork's revision: `0.8.0` and
+ * `0.8.0.1`. SemVer has three numbers, so the fourth is kept apart and compared
+ * after them.
+ */
 const SEMVER =
-  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?$/;
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?$/;
 
 /**
  * The changelog's languages (the source first), with their names and titles,
@@ -87,15 +92,16 @@ const JSON_VERSION = /^( {2}"version": ")([^"]+)(")/m;
 
 const HELP_ZH = `用法：node scripts/release.mjs <命令>
 
-  bump [major|minor|patch|<版本>] [--dry-run]
-      计算下一个版本，更新版本号与 ${CHANGELOG}，在 changelog/ 下其他语言的文件中写入待译条目，
-      提交并打标签（不推送）。不指定级别时按上一个标签以来的提交推断；没有任何标签时发布当前版本。
+  bump [--dry-run]
+      以「上游版本号 + resources/app.json 的修订号」发布（如 v0.8.0.1），在 ${CHANGELOG} 中写入
+      该版本的条目，在 changelog/ 下其他语言的文件中写入待译条目，提交并打标签（不推送）。
+      版本号本身随并入上游而变，加修订号用 pnpm fork:bump。
       --dry-run 只打印版本号和各语言的发布说明，不改文件。
   lint <修订范围>          检查范围内的提交信息，例如 origin/main..HEAD
   lint --message <文本>    检查一条提交信息（例如拉取请求标题）
-  verify <标签>            核对标签与各处版本号、${CHANGELOG} 条目、其他语言中已译完且逐条对应的条目、
-                           更新公钥；本地已有该标签时，还核对它指向当前提交、版本文件与各语言
-                           更新日志都已提交（发布工作流的第一步；推送标签前先在本地运行）
+  verify <标签>            核对标签与上游版本号加修订号、${CHANGELOG} 条目、其他语言中已译完且逐条
+                           对应的条目、更新公钥；本地已有该标签时，还核对它指向当前提交、版本文件
+                           与各语言更新日志都已提交（发布工作流的第一步；推送标签前先在本地运行）
   notes <版本>             打印 GitHub Release 正文：其他语言更新日志的链接、中英文发布说明及双语
                            下载文件说明（发布工作流使用）
   release-notes <版本> <输出文件>
@@ -111,19 +117,19 @@ const HELP_ZH = `用法：node scripts/release.mjs <命令>
 
 const HELP_EN = `Usage: node scripts/release.mjs <command>
 
-  bump [major|minor|patch|<version>] [--dry-run]
-      Computes the next version, updates the version files and ${CHANGELOG}, writes entries to
-      translate into the other languages' files under changelog/, then commits and tags (no push).
-      Without a level, infers it from the commits since the last tag; with no tag at all, releases
-      the current version.
+  bump [--dry-run]
+      Releases the upstream version plus the revision in resources/app.json (v0.8.0.1): writes its
+      entry in ${CHANGELOG} and entries to translate into the other languages' files under changelog/,
+      then commits and tags (no push). The version follows the upstream release a merge brings in;
+      raise the revision with pnpm fork:bump.
       --dry-run only prints the version and the release notes in every language; no file changes.
   lint <revision range>    Checks the commit messages in the range, e.g. origin/main..HEAD
   lint --message <text>    Checks one commit message (e.g. a pull request title)
-  verify <tag>             Checks the tag against the version files, the ${CHANGELOG} entry, finished
-                           entries matching it item for item in the other languages, and the update
-                           public key; when the tag exists locally, also that it points at the current
-                           commit and the version files and changelogs are committed (first step of the
-                           release workflow; run it locally before pushing the tag)
+  verify <tag>             Checks the tag against the upstream version plus revision, the ${CHANGELOG}
+                           entry, finished entries matching it item for item in the other languages,
+                           and the update public key; when the tag exists locally, also that it points
+                           at the current commit and the version files and changelogs are committed
+                           (first step of the release workflow; run it locally before pushing the tag)
   notes <version>          Prints the GitHub Release body: links to the other languages' changelogs,
                            the Chinese and English release notes and the bilingual download guide
                            (used by the release workflow)
@@ -268,16 +274,25 @@ function cmdLint(args) {
 
 function parseVersion(text) {
   const m = SEMVER.exec(text);
-  return m && { major: +m[1], minor: +m[2], patch: +m[3], pre: m[4] ? m[4].split(".") : [] };
+  return (
+    m && {
+      major: +m[1],
+      minor: +m[2],
+      patch: +m[3],
+      revision: m[4] ? +m[4] : 0,
+      pre: m[5] ? m[5].split(".") : [],
+    }
+  );
 }
 
 function formatVersion(v) {
-  return `${v.major}.${v.minor}.${v.patch}${v.pre.length ? `-${v.pre.join(".")}` : ""}`;
+  const revision = v.revision ? `.${v.revision}` : "";
+  return `${v.major}.${v.minor}.${v.patch}${revision}${v.pre.length ? `-${v.pre.join(".")}` : ""}`;
 }
 
-/** SemVer precedence (§11). */
+/** SemVer precedence (§11), with this fork's revision after the three numbers. */
 function compare(a, b) {
-  for (const key of ["major", "minor", "patch"]) if (a[key] !== b[key]) return a[key] - b[key];
+  for (const key of ["major", "minor", "patch", "revision"]) if (a[key] !== b[key]) return a[key] - b[key];
   // A version without a prerelease ranks above its prereleases.
   if (!a.pre.length || !b.pre.length) return b.pre.length - a.pre.length;
   for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {
@@ -291,31 +306,6 @@ function compare(a, b) {
     return x < y ? -1 : 1;
   }
   return 0;
-}
-
-/** Same rules as `npm version`: a prerelease is first promoted to its release. */
-function increment(v, level) {
-  const pre = v.pre.length > 0;
-  if (level === "major") {
-    return pre && v.minor === 0 && v.patch === 0
-      ? { ...v, pre: [] }
-      : { major: v.major + 1, minor: 0, patch: 0, pre: [] };
-  }
-  if (level === "minor") {
-    return pre && v.patch === 0 ? { ...v, pre: [] } : { ...v, minor: v.minor + 1, patch: 0, pre: [] };
-  }
-  return pre ? { ...v, pre: [] } : { ...v, patch: v.patch + 1, pre: [] };
-}
-
-function inferLevel(commits, current) {
-  let level = "patch";
-  for (const { parsed } of commits) {
-    if (parsed?.breaking) level = "major";
-    else if (parsed?.type === "feat" && level === "patch") level = "minor";
-  }
-  // SemVer §4: 0.y.z is initial development, so breaking changes bump the
-  // minor version until 1.0.0 is released explicitly.
-  return level === "major" && current.major === 0 ? "minor" : level;
 }
 
 // --- Version files ---
@@ -350,11 +340,21 @@ function readVersion() {
   return version;
 }
 
-function writeVersion(version) {
-  const replace = (file, pattern) => write(file, read(file).replace(pattern, `$1${version}$3`));
-  replace(CARGO_TOML, CARGO_VERSION);
-  for (const file of VERSION_FILES) replace(file, JSON_VERSION);
-  for (const name of workspaceMembers()) replace("Cargo.lock", lockPattern(name));
+/**
+ * The version this fork releases: the upstream version and, right of it, the
+ * revision in `resources/app.json` (`0.8.0.1`). Keeping the upstream number is
+ * what makes a fork release comparable with the release it follows.
+ */
+function releaseVersion() {
+  const revision = JSON.parse(read(APP_CONF)).revision;
+  if (!Number.isSafeInteger(revision) || revision < 1)
+    fail(
+      t(
+        `${APP_CONF} 的 revision 应为正整数（当前 ${revision ?? "未设置"}）`,
+        `revision in ${APP_CONF} must be a positive integer (now ${revision ?? "unset"})`,
+      ),
+    );
+  return `${readVersion()}.${revision}`;
 }
 
 // --- Changelog ---
@@ -521,8 +521,13 @@ function prepend(text, section) {
 
 function cmdBump(args) {
   const dryRun = args.includes("--dry-run");
-  const target = args.find((arg) => !arg.startsWith("--"));
-  const current = parseVersion(readVersion());
+  if (args.some((arg) => !arg.startsWith("--")))
+    fail(
+      t(
+        "发布版本是上游版本号加修订号，不接受版本级别；要加修订号请用 pnpm fork:bump",
+        "A release is the upstream version plus its revision, so there is no version level; raise the revision with pnpm fork:bump",
+      ),
+    );
   if (!dryRun) {
     requirePubkey();
     if (git("status", "--porcelain"))
@@ -531,27 +536,13 @@ function cmdBump(args) {
     if (branch !== "main") fail(t(`只能在 main 分支发布，当前在 ${branch}`, `Releases are made from main only; this is ${branch}`));
   }
 
+  const version = releaseVersion();
+  const tag = `v${version}`;
+  if (tryGit("rev-parse", "-q", "--verify", `refs/tags/${tag}`)) fail(t(`标签 ${tag} 已存在`, `Tag ${tag} already exists`));
+
   const prevTag = tryGit("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*");
   const commits = readCommits(prevTag ? `${prevTag}..HEAD` : "HEAD");
   if (prevTag && !commits.length) fail(t(`${prevTag} 之后没有新提交`, `No new commits since ${prevTag}`));
-
-  let next;
-  if (!target) next = prevTag ? increment(current, inferLevel(commits, current)) : current;
-  else if (["major", "minor", "patch"].includes(target)) next = increment(current, target);
-  else next = parseVersion(target.replace(/^v/, "")) ?? fail(notSemver(target));
-  // Without a tag the current version has never been released, so it may be released as is.
-  const order = compare(next, current);
-  if (order < 0 || (order === 0 && prevTag)) {
-    fail(
-      t(
-        `新版本 ${formatVersion(next)} 必须高于当前版本 ${formatVersion(current)}`,
-        `The new version ${formatVersion(next)} must be higher than the current ${formatVersion(current)}`,
-      ),
-    );
-  }
-  const version = formatVersion(next);
-  const tag = `v${version}`;
-  if (tryGit("rev-parse", "-q", "--verify", `refs/tags/${tag}`)) fail(t(`标签 ${tag} 已存在`, `Tag ${tag} already exists`));
 
   // Notes written ahead of time (e.g. for the first release) are kept; only
   // their heading is brought up to date.
@@ -583,8 +574,8 @@ function cmdBump(args) {
 
   console.log(
     t(
-      `版本：${formatVersion(current)} → ${version}（上一个标签：${prevTag ?? "无"}，${commits.length} 个提交）\n`,
-      `Version: ${formatVersion(current)} → ${version} (last tag: ${prevTag ?? "none"}, ${commits.length} commits)\n`,
+      `版本：${version}（上一标签：${prevTag ?? "无"}，${commits.length} 个提交）\n`,
+      `Version ${version} (last tag: ${prevTag ?? "none"}, ${commits.length} commits)\n`,
     ),
   );
   const keeping = (file) => t(`沿用 ${file} 中已写好的发布说明。\n`, `Keeping the release notes already written in ${file}.\n`);
@@ -600,23 +591,8 @@ function cmdBump(args) {
     return;
   }
 
-  writeVersion(version);
   write(CHANGELOG, changelog);
   for (const translation of translations) write(translation.file, translation.text);
-  try {
-    // Cargo.lock was edited by hand above; make sure Cargo agrees with it.
-    execFileSync("cargo", ["metadata", "--locked", "--offline", "--format-version", "1"], {
-      cwd: root,
-      stdio: ["ignore", "ignore", "inherit"],
-    });
-  } catch {
-    fail(
-      t(
-        "Cargo.lock 与清单不一致。版本文件已修改，未提交；用 git restore . 撤销",
-        "Cargo.lock does not match the manifests. The version files are modified but not committed; undo with git restore .",
-      ),
-    );
-  }
   git("add", CARGO_TOML, "Cargo.lock", ...VERSION_FILES, ...CHANGELOGS);
   // Empty when nothing changed: a first release of the current version with
   // its notes written ahead of time on the same day.
@@ -662,9 +638,15 @@ function needsEditing(file, problems) {
 
 function cmdVerify([tag]) {
   if (!tag?.startsWith("v") || !parseVersion(tag.slice(1)))
-    fail(t(`标签「${tag ?? ""}」不是 v<语义化版本号>`, `Tag "${tag ?? ""}" is not v<semantic version>`));
-  const version = readVersion();
-  if (version !== tag.slice(1)) fail(t(`标签 ${tag} 与版本号 ${version} 不一致`, `Tag ${tag} does not match version ${version}`));
+    fail(t(`标签「${tag ?? ""}」不是 v<上游版本号>.<修订号>`, `Tag "${tag ?? ""}" is not v<upstream version>.<revision>`));
+  const version = releaseVersion();
+  if (version !== tag.slice(1))
+    fail(
+      t(
+        `标签 ${tag} 与版本号 ${version}（上游版本号加 ${APP_CONF} 的修订号）不一致`,
+        `Tag ${tag} does not match version ${version} (the upstream version plus the revision in ${APP_CONF})`,
+      ),
+    );
   const text = readChangelog(SOURCE);
   const problems = text === null ? [missing(CHANGELOG)] : changelogProblems(text, version);
   if (problems.length) {
