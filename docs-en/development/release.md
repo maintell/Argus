@@ -216,17 +216,11 @@ pnpm commitlint --message "feat(ui): 新功能"  # Check a single message
 
 Version numbers follow [Semantic Versioning 2.0.0](https://semver.org/) in `MAJOR.MINOR.PATCH` format with optional pre-release suffixes (for example, `1.0.0-beta.1`).
 
-Version numbers are stored in four places—workspace `Cargo.toml`, `Cargo.lock`, `package.json`, and `resources/app.json`—and updated together by the release script; never edit them by hand.
+Version numbers are stored in four places—workspace `Cargo.toml`, `Cargo.lock`, `package.json`, and `resources/app.json`—and they carry the upstream version; never edit them by hand.
 
 ### Version Inference
 
-When no version is specified, the next version is inferred from commits since the last tag:
-
-- Any breaking change: bump major (or bump minor while below 1.0.0 during initial development).
-- Any `feat`: bump minor.
-- Otherwise: bump patch.
-
-1.0.0 and pre-release versions must be specified explicitly.
+`pnpm release` infers no version level: a release is the upstream version plus the revision (see below), so raise the revision with `pnpm fork:bump`. Commit types only decide which changelog section an entry belongs to.
 
 ### Test Build Versions
 
@@ -244,7 +238,9 @@ Using `0.3.4+583.g4c638d7` preserves the same version precedence as `0.3.4`, whe
 
 The release workflow clears `ARGUS_BUILD_METADATA` before building and verifies the EXE version after silent install. Local builds can also set this variable or leave it empty to omit metadata.
 
-This fork's revision reaches only the program's file version and the interface (`0.8.0.1`): a released installer's file name and uninstall entry use the three-part version (`Argus_0.8.0_x64-setup.exe`), while a test build's file name carries the full build identifier. The workflow checks the EXE's `ProductVersion` against `revision` in `resources/app.json`.
+This fork releases the upstream version plus its own revision: with upstream `0.8.0` the fork starts at `0.8.0.1` and raises the revision after each feature. The revision lives in `revision` in `resources/app.json`, read and written by `pnpm fork:show` and `pnpm fork:bump`. The version itself changes only when a merge brings in a new upstream version, and the revision then starts again at `1`; `pnpm release` neither changes it nor invents a version upstream has not released.
+
+One release is the upstream version with the current revision, and that four-part version is used throughout: the tag (`v0.8.0.1`), the release title, the installer's file name (`Argus_0.8.0.1_x64-setup.exe`), the uninstall entry's `DisplayVersion`, the changelog entry (`## [0.8.0.1]`), the program's `FileVersion`/`ProductVersion` and the **About** page. It also fills the fourth component of the numeric file version (`0.8.0.1` is `0,8,0,1`). A test build's file name additionally carries its build identifier.
 
 The bundler reads the actual EXE version and build type via the windowless `--argus-build-info` flag and rejects debug binaries or version mismatches.
 
