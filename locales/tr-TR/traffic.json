@@ -17,7 +17,8 @@
     "days": "Son 30 gün",
     "months": "Son 12 ay",
     "years": "Tüm yıllar",
-    "partial": "Dönemin bir kısmı kaydedilmedi"
+    "partial": "Dönemin bir kısmı kaydedilmedi",
+    "summary": "İndirme {receive} · Yükleme {send} · Toplam {total}"
   },
   "empty": "Henüz trafik kaydedilmedi.",
   "emptyHint": "Toplamlar kayıt açıldığında başlar. TrafficMonitor kuruluysa günlük kayıtları başlangıçta içe aktarılır.",
@@ -25,6 +26,7 @@
   "label": {
     "year": "{year}",
     "month": "{month}.{year}",
-    "dayTime": "{day}.{month} {hour}:00"
+    "dayTime": "{day}.{month} {hour}:00",
+    "day": "{day}.{month}.{year}"
   }
 }

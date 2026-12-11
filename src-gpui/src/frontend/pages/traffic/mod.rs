@@ -18,6 +18,12 @@ const PLOT: f32 = 104.;
 const BAR_GAP: f32 = 2.;
 /// Width of the adapter rail, px.
 const RAIL: f32 = 232.;
+/// Height of the band above the bars that holds their totals, px.
+const LABEL_BAND: f32 = 13.;
+/// Width of the scale down a chart's left edge, px.
+const AXIS_WIDTH: f32 = 46.;
+/// Steps between zero and the top of a chart's scale.
+const TICKS: u32 = 4;
 
 /// What the page remembers between frames.
 pub(in crate::frontend) struct TrafficState {
@@ -187,7 +193,6 @@ impl Desktop {
                     Group::Physical => Some("traffic.rail.physical"),
                     Group::PhysicalNic | Group::OtherNic => Some("traffic.rail.network"),
                     Group::VirtualNic => Some("traffic.rail.virtual"),
-                    Group::Imported => Some("traffic.rail.imported"),
                 };
                 if let Some(key) = heading
                     && index != 0
@@ -205,7 +210,6 @@ impl Desktop {
             }
             let name = match row.group {
                 Group::Physical => label("traffic.rail.physical"),
-                Group::Imported => label("traffic.rail.trafficMonitor"),
                 _ => row.name.clone(),
             };
             let total = units.size(row.year_total as f64);
@@ -311,7 +315,8 @@ impl Desktop {
             .into_any_element()
     }
 
-    /// One chart: its head, the bars, and three labels along the axis.
+/// One chart: its head, the scale, the bars with their totals, and the
+    /// three figures under it.
     fn traffic_chart(
         &self,
         title: &'static str,
@@ -321,55 +326,96 @@ impl Desktop {
     ) -> AnyElement {
         let p = self.nav.palette;
         let units = crate::frontend::units::ByteUnit::current();
-        let total: u64 = buckets.iter().map(Bucket::total).sum();
-        let most = buckets.iter().map(Bucket::total).max().unwrap_or(0).max(1);
-        let mut plot = div()
-            .flex()
-            .items_end()
-            .gap(px(BAR_GAP))
-            .h(px(PLOT))
-            .w_full();
+        let mut receive: u64 = 0;
+        let mut send: u64 = 0;
         for bucket in buckets {
-            let total = bucket.total();
-            let height = (total as f32 / most as f32) * PLOT;
-            let send = if total == 0 {
+            receive = receive.saturating_add(bucket.rx);
+            send = send.saturating_add(bucket.tx);
+        }
+        let total = receive.saturating_add(send);
+        let peak = buckets.iter().map(Bucket::total).max().unwrap_or(0);
+        let scale = nice_ceiling(peak);
+        let mut plot = div().flex().items_end().gap(px(BAR_GAP)).h(px(PLOT)).w_full();
+        for bucket in buckets {
+            let bar_total = bucket.total();
+            let height = if scale == 0 {
                 0.
             } else {
-                height * (bucket.tx as f32 / total as f32)
+                (bar_total as f32 / scale as f32) * (PLOT - LABEL_BAND)
             };
-            let receive = (height - send).max(0.);
+            let sent = if bar_total == 0 {
+                0.
+            } else {
+                height * (bucket.tx as f32 / bar_total as f32)
+            };
+            let received = (height - sent).max(0.);
             let mut bar = div()
                 .flex()
                 .flex_col()
                 .justify_end()
                 .flex_1()
-                .h(px(PLOT))
-                .min_w(px(1.));
+                .min_w(px(1.))
+                .h(px(PLOT));
             if bucket.gap() {
                 // Nothing observed: a short rule where the bar would be.
-                bar = bar.child(div().h(px(1.)).w_full().bg(p.stroke));
+                bar = bar
+                    .child(div().h(px(1.)).w_full().bg(p.stroke));
             } else {
                 bar = bar
                     .child(
                         div()
                             .w_full()
-                            .h(px(send))
-                            .when(send > 0., |d| {
-                                d.rounded_t(px(2.)).bg(p.network.opacity(0.45))
-                            }),
+                            .h(px(sent))
+                            .when(sent > 0., |d| d.rounded_t(px(2.)).bg(p.network.opacity(0.45))),
                     )
                     .child(
                         div()
                             .w_full()
-                            .h(px(receive))
-                            .when(receive > 0., |d| {
-                                d.when(send == 0., |d| d.rounded_t(px(2.)))
-                                    .bg(p.network)
+                            .h(px(received))
+                            .when(received > 0., |d| {
+                                d.when(sent == 0., |d| d.rounded_t(px(2.))).bg(p.network)
                             }),
                     );
             }
+            // The bucket's total rides above its bar, so the chart compares by
+            // more than the shape.
+            bar = bar.child(
+                div()
+                    .w_full()
+                    .h(px(LABEL_BAND))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .overflow_hidden()
+                    .text_size(theme::font(9.))
+                    .text_color(p.muted)
+                    .whitespace_nowrap()
+                    .when(bar_total == 0, |d| d.child(""))
+                    .when(bar_total > 0, |d| d.child(compact(bar_total))),
+            );
             plot = plot.child(bar);
         }
+        // The scale down the left edge, four labels from zero to the ceiling.
+        let ticks: Vec<f32> = (0..=TICKS)
+            .map(|step| scale as f32 * step as f32 / TICKS as f32)
+            .collect();
+        let axis = div()
+            .w(px(AXIS_WIDTH))
+            .h(px(PLOT))
+            .flex_shrink_0()
+            .flex()
+            .flex_col()
+            .justify_between()
+            .items_end()
+            .pb(px(LABEL_BAND))
+            .text_size(theme::font(9.))
+            .text_color(p.faint)
+            .children(
+                ticks
+                    .iter()
+                    .rev()
+                    .map(|value| div().child(compact(*value as u64))),
+            );
         let labels = axis_labels(buckets);
         div()
             .flex()
@@ -399,15 +445,40 @@ impl Desktop {
                             .child(units.size(total as f64)),
                     ),
             )
-            .child(plot)
+            .child(
+                div()
+                    .flex()
+                    .items_end()
+                    .gap(px(6.))
+                    .child(axis)
+                    .child(plot),
+            )
             .child(
                 div()
                     .flex()
                     .items_center()
                     .justify_between()
+                    .pl(px(AXIS_WIDTH + 6.))
                     .text_size(theme::font(11.))
                     .text_color(p.faint)
                     .children(labels.map(|text| div().child(text))),
+            )
+            // The three figures under the bars, so upload and download are
+            // comparable without hovering.
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(16.))
+                    .pl(px(AXIS_WIDTH + 6.))
+                    .text_size(theme::font(11.))
+                    .text_color(p.muted)
+                    .child(tr!(
+                        "traffic.chart.summary",
+                        receive = units.size(receive as f64),
+                        send = units.size(send as f64),
+                        total = units.size(total as f64)
+                    )),
             )
             .into_any_element()
     }
@@ -448,15 +519,31 @@ impl Desktop {
 
 /// Three axis labels: the first, middle and last bucket.
 fn axis_labels(buckets: &[Bucket]) -> [String; 3] {
-    let text = |bucket: &Bucket| match (bucket.stamp.month, bucket.stamp.day, bucket.stamp.hour) {
-        (_, 0, _) => tr!("traffic.label.year", year = bucket.stamp.year),
-        (_, _, 0) if bucket.stamp.day == 0 => {
-            tr!("traffic.label.month", month = bucket.stamp.month, year = bucket.stamp.year)
+    let text = |bucket: &Bucket| {
+        let stamp = bucket.stamp;
+        if stamp.month == 0 {
+            tr!("traffic.label.year", year = stamp.year)
+        } else if stamp.day == 0 {
+            tr!(
+                "traffic.label.month",
+                month = stamp.month,
+                year = stamp.year
+            )
+        } else if stamp.hour > 0 {
+            tr!(
+                "traffic.label.dayTime",
+                month = stamp.month,
+                day = stamp.day,
+                hour = stamp.hour
+            )
+        } else {
+            tr!(
+                "traffic.label.day",
+                month = stamp.month,
+                day = stamp.day,
+                year = stamp.year
+            )
         }
-        (_, _, hour) if hour > 0 || bucket.stamp.day > 0 => {
-            tr!("traffic.label.dayTime", month = bucket.stamp.month, day = bucket.stamp.day, hour = hour)
-        }
-        _ => String::new(),
     };
     match buckets.len() {
         0 => [String::new(), String::new(), String::new()],
@@ -470,5 +557,49 @@ fn axis_labels(buckets: &[Bucket]) -> [String; 3] {
             text(&buckets[buckets.len() / 2]),
             text(&buckets[buckets.len() - 1]),
         ],
+    }
+}
+
+/// The next round number at or above `bytes`, for the top of a chart's scale.
+fn nice_ceiling(bytes: u64) -> u64 {
+    if bytes == 0 {
+        return 0;
+    }
+    #[cfg_attr(not(test), allow(dead_code))]
+    const STEPS: [u64; 3] = [1, 2, 5];
+    let mut magnitude = 1u64;
+    loop {
+        for step in STEPS {
+            let value = magnitude.saturating_mul(step);
+            if value >= bytes {
+                return value;
+            }
+        }
+        magnitude = magnitude.saturating_mul(10);
+    }
+}
+
+/// A bucket's size in one short figure for the label above its bar.
+fn compact(bytes: u64) -> String {
+    const K: f64 = 1024.;
+    let value = bytes as f64;
+    let (scaled, unit) = if value >= K * K * K * K {
+        (value / (K * K * K * K), "T")
+    } else if value >= K * K * K {
+        (value / (K * K * K), "G")
+    } else if value >= K * K {
+        (value / (K * K), "M")
+    } else if value >= K {
+        (value / K, "K")
+    } else {
+        (value, "B")
+    };
+    if bytes == 0 {
+        return String::new();
+    }
+    if scaled >= 10. {
+        format!("{scaled:.0}{unit}")
+    } else {
+        format!("{scaled:.1}{unit}")
     }
 }

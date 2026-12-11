@@ -17,7 +17,8 @@
     "days": "Last 30 days",
     "months": "Last 12 months",
     "years": "All years",
-    "partial": "Part of this period was not recorded"
+    "partial": "Part of this period was not recorded",
+    "summary": "Download {receive} · Upload {send} · Total {total}"
   },
   "empty": "No traffic recorded yet.",
   "emptyHint": "Totals start once recording is on. If TrafficMonitor is installed, its daily records are imported at start-up.",
@@ -25,6 +26,7 @@
   "label": {
     "year": "{year}",
     "month": "{year}-{month}",
-    "dayTime": "{month}-{day} {hour}:00"
+    "dayTime": "{month}-{day} {hour}:00",
+    "day": "{year}-{month}-{day}"
   }
 }

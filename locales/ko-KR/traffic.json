@@ -17,7 +17,8 @@
     "days": "최근 30일",
     "months": "최근 12개월",
     "years": "전체 연도",
-    "partial": "일부 기간은 기록되지 않았습니다"
+    "partial": "일부 기간은 기록되지 않았습니다",
+    "summary": "다운로드 {receive} · 업로드 {send} · 합계 {total}"
   },
   "empty": "아직 기록된 트래픽이 없습니다.",
   "emptyHint": "기록을 켜면 합계가 시작됩니다. TrafficMonitor가 설치되어 있으면 시작할 때 일별 기록을 가져옵니다.",
@@ -25,6 +26,7 @@
   "label": {
     "year": "{year}",
     "month": "{year}년 {month}월",
-    "dayTime": "{month}월 {day}일 {hour}시"
+    "dayTime": "{month}월 {day}일 {hour}시",
+    "day": "{year}년 {month}월 {day}일"
   }
 }

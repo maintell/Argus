@@ -17,7 +17,8 @@
     "days": "最近 30 天",
     "months": "最近 12 個月",
     "years": "全部年份",
-    "partial": "部分時段未記錄"
+    "partial": "部分時段未記錄",
+    "summary": "下載 {receive} · 上傳 {send} · 合計 {total}"
   },
   "empty": "尚無流量記錄。",
   "emptyHint": "開啟記錄後開始累計；本機裝有 TrafficMonitor 時，會在啟動時匯入它的每日記錄。",
@@ -25,6 +26,7 @@
   "label": {
     "year": "{year}",
     "month": "{year} 年 {month} 月",
-    "dayTime": "{month} 月 {day} 日 {hour} 時"
+    "dayTime": "{month} 月 {day} 日 {hour} 時",
+    "day": "{year} 年 {month} 月 {day} 日"
   }
 }

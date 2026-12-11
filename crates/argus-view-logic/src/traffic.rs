@@ -18,8 +18,6 @@ pub enum Selection {
     Physical,
     /// One adapter, by its index in the ledger's adapter list.
     Nic(u16),
-    /// Only the days imported from TrafficMonitor.
-    Imported,
 }
 
 /// How a rail entry groups.
@@ -30,7 +28,6 @@ pub enum Group {
     PhysicalNic,
     VirtualNic,
     OtherNic,
-    Imported,
 }
 
 /// One line of the adapter rail.
@@ -182,26 +179,6 @@ pub fn page(ledger: &Ledger, now_ms: i64) -> Page {
         series.push(own);
     }
 
-    if !ledger.imported.is_empty() {
-        let (imported, _) = aggregate(
-            ledger,
-            Aggregate::Imported,
-            &hours,
-            &days,
-            &months,
-            &years,
-            now,
-        );
-        rows.push(Row {
-            selection: Selection::Imported,
-            group: Group::Imported,
-            name: String::new(),
-            model: String::new(),
-            year_total: year_total(&imported),
-        });
-        series.push(imported);
-    }
-
     Page {
         empty: ledger.is_empty(),
         rows,
@@ -220,15 +197,12 @@ enum Aggregate {
     /// Physical adapters, with imported days where Argus has none.
     Physical,
     Nic(u16),
-    Imported,
 }
 
 impl Aggregate {
+    /// Only the physical sum takes the imported days: they carry no adapter.
     fn takes_imported(self) -> bool {
-        matches!(self, Aggregate::Physical | Aggregate::Imported)
-    }
-    fn takes_own(self) -> bool {
-        !matches!(self, Aggregate::Imported)
+        matches!(self, Aggregate::Physical)
     }
 }
 
@@ -244,7 +218,7 @@ fn aggregate(
     // Self-recorded bytes per local hour and per local day.
     let mut hourly: BTreeMap<i64, (u64, u64, u32)> = BTreeMap::new();
     let mut daily: BTreeMap<i64, (u64, u64, u32)> = BTreeMap::new();
-    if what.takes_own() {
+    {
         for record in &ledger.hours {
             let (rx, tx) = bytes_of(ledger, record, what);
             if rx == 0 && tx == 0 {
@@ -349,7 +323,6 @@ fn aggregate(
 /// Bytes of one hour record that `what` counts.
 fn bytes_of(ledger: &Ledger, record: &HourRecord, what: Aggregate) -> (u64, u64) {
     match what {
-        Aggregate::Imported => (0, 0),
         Aggregate::Nic(index) => record
             .nics
             .iter()
@@ -728,7 +701,7 @@ mod tests {
     }
 
     #[test]
-    fn a_row_exists_for_every_adapter_and_for_the_imported_days() {
+    fn a_row_exists_for_every_adapter_and_imported_days_add_no_row() {
         let ledger = Ledger {
             nics: vec![
                 meta("a", "Ethernet", "ethernet"),
@@ -751,9 +724,9 @@ mod tests {
                 Group::Physical,
                 Group::PhysicalNic,
                 Group::VirtualNic,
-                Group::OtherNic,
-                Group::Imported
-            ]
+                Group::OtherNic
+            ],
+            "the imported days sit in the physical total, not in a row of their own"
         );
         assert_eq!(page.rows.len(), page.series.len());
     }

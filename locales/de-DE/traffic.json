@@ -17,7 +17,8 @@
     "days": "Letzte 30 Tage",
     "months": "Letzte 12 Monate",
     "years": "Alle Jahre",
-    "partial": "Ein Teil des Zeitraums wurde nicht aufgezeichnet"
+    "partial": "Ein Teil des Zeitraums wurde nicht aufgezeichnet",
+    "summary": "Empfangen {receive} · Gesendet {send} · Gesamt {total}"
   },
   "empty": "Noch kein Datenverkehr aufgezeichnet.",
   "emptyHint": "Die Summen beginnen mit der Aufzeichnung. Ist TrafficMonitor installiert, werden seine Tageswerte beim Start importiert.",
@@ -25,6 +26,7 @@
   "label": {
     "year": "{year}",
     "month": "{month}/{year}",
-    "dayTime": "{day}.{month}. {hour}:00"
+    "dayTime": "{day}.{month}. {hour}:00",
+    "day": "{day}.{month}.{year}"
   }
 }

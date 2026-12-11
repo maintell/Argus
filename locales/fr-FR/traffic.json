@@ -17,7 +17,8 @@
     "days": "30 derniers jours",
     "months": "12 derniers mois",
     "years": "Toutes les années",
-    "partial": "Une partie de la période n’a pas été enregistrée"
+    "partial": "Une partie de la période n’a pas été enregistrée",
+    "summary": "Téléchargé {receive} · Envoyé {send} · Total {total}"
   },
   "empty": "Aucun trafic enregistré pour l’instant.",
   "emptyHint": "Les totaux démarrent avec l’enregistrement. Si TrafficMonitor est installé, ses relevés quotidiens sont importés au démarrage.",
@@ -25,6 +26,7 @@
   "label": {
     "year": "{year}",
     "month": "{month}/{year}",
-    "dayTime": "{day}/{month} {hour}:00"
+    "dayTime": "{day}/{month} {hour}:00",
+    "day": "{day}/{month}/{year}"
   }
 }

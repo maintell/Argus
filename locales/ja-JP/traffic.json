@@ -17,7 +17,8 @@
     "days": "過去 30 日",
     "months": "過去 12 か月",
     "years": "すべての年",
-    "partial": "一部の期間は記録されていません"
+    "partial": "一部の期間は記録されていません",
+    "summary": "受信 {receive} · 送信 {send} · 合計 {total}"
   },
   "empty": "まだ通信量の記録がありません。",
   "emptyHint": "記録を有効にすると集計が始まります。TrafficMonitor がインストールされていれば、起動時に日ごとの記録を取り込みます。",
@@ -25,6 +26,7 @@
   "label": {
     "year": "{year}",
     "month": "{year}年{month}月",
-    "dayTime": "{month}月{day}日 {hour}時"
+    "dayTime": "{month}月{day}日 {hour}時",
+    "day": "{year}年{month}月{day}日"
   }
 }
