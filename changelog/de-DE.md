@@ -4,7 +4,7 @@
 
 Für Benutzer sichtbare Änderungen der einzelnen Argus-Versionen. Die Versionsnummern folgen der [semantischen Versionierung](https://semver.org/lang/de/). Diese Datei ist eine Übersetzung des [vereinfachten chinesischen Änderungsprotokolls](zh-CN.md) und entspricht ihm Eintrag für Eintrag.
 
-## [0.9.0](https://github.com/maintell/Argus/compare/v0.8.0...v0.9.0) - 2026-12-11
+## [0.8.0.1] - 2026-12-11
 
 Version v0.9.0 führt die Datenverkehrsstatistik ein. Die Seite „Datenverkehr“ zeichnet die empfangenen und gesendeten Bytes jedes Adapters stündlich auf. Oben stehen die Summen für heute, diese Woche, diesen Monat und dieses Jahr; rechts zeigen vier Diagramme die letzten 24 Stunden, die letzten 30 Tage, die letzten 12 Monate und alle Jahre. Verkehrsdaten und Verlauf liegen im selben Ordner und bleiben dauerhaft erhalten; ist TrafficMonitor installiert, importiert Argus beim Start dessen Tagesaufzeichnungen.
 

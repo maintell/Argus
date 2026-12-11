@@ -4,7 +4,7 @@
 
 Alterações visíveis para o usuário em cada versão do Argus. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Este arquivo é traduzido do [registro de alterações em chinês simplificado](zh-CN.md), entrada por entrada.
 
-## [0.9.0](https://github.com/maintell/Argus/compare/v0.8.0...v0.9.0) - 2026-12-11
+## [0.8.0.1] - 2026-12-11
 
 A v0.9.0 adiciona estatísticas de tráfego. A página “Tráfego” registra por hora os bytes recebidos e enviados de cada adaptador, e o topo lista os totais de hoje, desta semana, deste mês e deste ano. À direita, os quatro gráficos mostram as últimas 24 horas, os últimos 30 dias, os últimos 12 meses e todos os anos. O registro de tráfego fica no mesmo diretório do histórico e é mantido para sempre; se o TrafficMonitor estiver instalado, seus registros diários são importados na inicialização.
 

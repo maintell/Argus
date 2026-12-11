@@ -4,7 +4,7 @@
 
 Argus 各版本的用户可见变更。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)；本文件由 `pnpm release` 根据 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/v1.0.0/) 提交信息生成，发布说明取自对应条目，其他语言的版本由本文件逐条翻译而来。
 
-## [0.9.0](https://github.com/maintell/Argus/compare/v0.8.0...v0.9.0) - 2026-12-11
+## [0.8.0.1] - 2026-12-11
 
 v0.9.0 新增流量统计。“流量”页按小时记录各网卡的接收与发送流量，顶部列出今日、本周、本月与今年的合计，右侧四张图表分别为最近 24 小时、最近 30 天、最近 12 个月与全部年份。流量账本与历史记录存放在同一目录，永久保留；本机装有 TrafficMonitor 时，启动时导入它的每日记录。
 
