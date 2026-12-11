@@ -4,9 +4,9 @@
 
 User-visible changes in each Argus release. Versions follow [Semantic Versioning](https://semver.org/). This file is translated from the [Simplified Chinese changelog](zh-CN.md), entry for entry.
 
-## [0.8.0.1] - 2026-12-11
+## [0.8.0.1](https://github.com/maintell/Argus/compare/v0.8.0...v0.8.0.1) - 2026-12-12
 
-v0.9.0 introduces traffic totals. The Traffic page records each adapter’s received and sent traffic by hour, and lists today’s, this week’s, this month’s and this year’s totals at the top. The four charts on the right show the last 24 hours, the last 30 days, the last 12 months and all years. The traffic ledger sits in the same folder as the history and is kept permanently. If TrafficMonitor is installed, Argus imports its daily records at start-up.
+v0.8.0.1 introduces traffic totals. The Traffic page records each adapter’s received and sent traffic by hour, and lists today’s, this week’s, this month’s and this year’s totals at the top. The four charts on the right show the last 24 hours, the last 30 days, the last 12 months and all years. The traffic ledger sits in the same folder as the history and is kept permanently. If TrafficMonitor is installed, Argus imports its daily records at start-up.
 
 This release also adds position adjustment for the taskbar monitor, search in the menus of Settings and Components, and Portuguese (Brazil) and Turkish interfaces. Kernel sensors can be turned on by confirming a PawnIO service that another program registered itself and replacing it with the official version. The taskbar monitor, the privileged service and data collection stay stable through heavy load, memory pressure and disk response timeouts.
 

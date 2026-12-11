@@ -4,9 +4,9 @@
 
 Für Benutzer sichtbare Änderungen der einzelnen Argus-Versionen. Die Versionsnummern folgen der [semantischen Versionierung](https://semver.org/lang/de/). Diese Datei ist eine Übersetzung des [vereinfachten chinesischen Änderungsprotokolls](zh-CN.md) und entspricht ihm Eintrag für Eintrag.
 
-## [0.8.0.1] - 2026-12-11
+## [0.8.0.1](https://github.com/maintell/Argus/compare/v0.8.0...v0.8.0.1) - 2026-12-12
 
-Version v0.9.0 führt die Datenverkehrsstatistik ein. Die Seite „Datenverkehr“ zeichnet die empfangenen und gesendeten Bytes jedes Adapters stündlich auf. Oben stehen die Summen für heute, diese Woche, diesen Monat und dieses Jahr; rechts zeigen vier Diagramme die letzten 24 Stunden, die letzten 30 Tage, die letzten 12 Monate und alle Jahre. Verkehrsdaten und Verlauf liegen im selben Ordner und bleiben dauerhaft erhalten; ist TrafficMonitor installiert, importiert Argus beim Start dessen Tagesaufzeichnungen.
+Version v0.8.0.1 führt die Datenverkehrsstatistik ein. Die Seite „Datenverkehr“ zeichnet die empfangenen und gesendeten Bytes jedes Adapters stündlich auf. Oben stehen die Summen für heute, diese Woche, diesen Monat und dieses Jahr; rechts zeigen vier Diagramme die letzten 24 Stunden, die letzten 30 Tage, die letzten 12 Monate und alle Jahre. Verkehrsdaten und Verlauf liegen im selben Ordner und bleiben dauerhaft erhalten; ist TrafficMonitor installiert, importiert Argus beim Start dessen Tagesaufzeichnungen.
 
 Neu sind außerdem das Verschieben der Taskleistenanzeige, die Suche in den Menüs der Einstellungen und der Seite „Komponenten“ sowie eine portugiesische (Brasilien) und eine türkische Oberfläche. Kernelsensoren lassen sich prüfen und durch die offizielle Version ersetzen, wenn ein anderes Programm PawnIO selbst registriert hat. Taskleistenanzeige, privilegierter Dienst und Datenerfassung sind nach hoher Last, knappem Arbeitsspeicher und Zeitüberschreitungen bei Datenträgern stabiler.
 

@@ -4,9 +4,9 @@
 
 Modifications visibles par les utilisateurs dans chaque version d’Argus. Les numéros de version suivent la [gestion sémantique de version](https://semver.org/lang/fr/). Ce fichier est traduit du [journal des modifications en chinois simplifié](zh-CN.md), auquel il correspond entrée par entrée.
 
-## [0.8.0.1] - 2026-12-11
+## [0.8.0.1](https://github.com/maintell/Argus/compare/v0.8.0...v0.8.0.1) - 2026-12-12
 
-La version v0.9.0 introduit les totaux de trafic. La page Trafic enregistre chaque heure le trafic reçu et envoyé de chaque carte réseau et liste en haut les totaux du jour, de la semaine, du mois et de l’année ; les quatre graphiques de droite couvrent les 24 dernières heures, les 30 derniers jours, les 12 derniers mois et toutes les années. Le registre du trafic se trouve dans le même dossier que l’historique et est conservé définitivement. Si TrafficMonitor est installé, Argus importe ses relevés quotidiens au démarrage.
+La version v0.8.0.1 introduit les totaux de trafic. La page Trafic enregistre chaque heure le trafic reçu et envoyé de chaque carte réseau et liste en haut les totaux du jour, de la semaine, du mois et de l’année ; les quatre graphiques de droite couvrent les 24 dernières heures, les 30 derniers jours, les 12 derniers mois et toutes les années. Le registre du trafic se trouve dans le même dossier que l’historique et est conservé définitivement. Si TrafficMonitor est installé, Argus importe ses relevés quotidiens au démarrage.
 
 Cette version ajoute aussi le réglage de la position du moniteur de barre des tâches, la recherche dans les menus des paramètres et de la page Composants, ainsi que les interfaces en portugais (Brésil) et en turc. Lorsqu’un service PawnIO a été enregistré par un autre programme, les capteurs du noyau peuvent être activés après confirmation et remplacement par la version officielle. Le moniteur de barre des tâches, le service privilégié et la collecte des données restent stables après une forte charge, une pression sur la mémoire et un dépassement du délai de réponse du disque.
 
