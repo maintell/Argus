@@ -454,6 +454,19 @@
       "desktop": "El monitor de escritorio está activado: este intervalo no se aplica y el muestreo se realiza cada {seconds} s.",
       "taskbar": "El monitor en la barra de tareas está activado: este intervalo no se aplica y el muestreo se realiza cada {seconds} s.",
       "both": "El monitor de escritorio y el de la barra de tareas están activados: este intervalo no se aplica y el muestreo se realiza cada {seconds} s."
+    },
+    "traffic": {
+      "title": "Totales de tráfico",
+      "on": "Registra cada hora los bytes de cada adaptador y los conserva, para la página Tráfico.",
+      "off": "El registro está desactivado. Se conservan los datos existentes.",
+      "ledger": "Registro de tráfico",
+      "ledgerDesc": "Importa los días que registró TrafficMonitor (repetir la importación no cuenta dos veces) o borra los registros. Las curvas y observaciones del historial no se tocan.",
+      "import": "Importar ahora",
+      "clear": "Borrar registros de tráfico",
+      "confirm": {
+        "title": "¿Borrar los registros de tráfico?",
+        "body": "Se borran todos los registros horarios y los días importados, sin posibilidad de recuperarlos. Las curvas y observaciones del historial no se tocan."
+      }
     }
   },
   "rules": {

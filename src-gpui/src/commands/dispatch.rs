@@ -306,6 +306,17 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
         AppCommand::SetHistoryEnabled { enabled } => Ok(AppReply::Settings(
             commands::set_history_enabled(host, enabled)?,
         )),
+        AppCommand::SetTrafficEnabled { enabled } => Ok(AppReply::Settings(
+            commands::set_traffic_enabled(host, enabled)?,
+        )),
+        AppCommand::ImportTraffic => {
+            commands::import_traffic(host)?;
+            Ok(AppReply::Unit)
+        }
+        AppCommand::ClearTraffic => {
+            commands::clear_traffic(host)?;
+            Ok(AppReply::Unit)
+        }
         AppCommand::SetHistoryOptions { options } => Ok(AppReply::Settings(
             commands::set_history_options(host, options)?,
         )),

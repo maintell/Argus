@@ -450,6 +450,19 @@
       "desktop": "Masaüstü izleyicisi açık: bu aralık uygulanmaz ve örnekleme her {seconds} sn'de bir yapılır.",
       "taskbar": "Görev çubuğu izleyicisi açık: bu aralık uygulanmaz ve örnekleme her {seconds} sn'de bir yapılır.",
       "both": "Masaüstü ve görev çubuğu izleyicileri açık: bu aralık uygulanmaz ve örnekleme her {seconds} sn'de bir yapılır."
+    },
+    "traffic": {
+      "title": "Trafik toplamları",
+      "on": "Her bağdaştırıcının baytlarını saatlik kaydeder ve Trafik sayfası için saklar.",
+      "off": "Kayıt kapalı. Var olan veriler korunur.",
+      "ledger": "Trafik kaydı",
+      "ledgerDesc": "TrafficMonitor’ün kaydettiği günleri içe aktarır (yeniden içe aktarma iki kez saymaz) veya kayıtlı trafik verilerini siler. Geçmiş eğrileri ve gözlemler etkilenmez.",
+      "import": "Şimdi içe aktar",
+      "clear": "Trafik kayıtlarını sil",
+      "confirm": {
+        "title": "Trafik kayıtları silinsin mi?",
+        "body": "Saatlik trafik kayıtları ve içe aktarılan günler silinir, geri alınamaz. Geçmiş eğrileri ve gözlemler etkilenmez."
+      }
     }
   },
   "rules": {

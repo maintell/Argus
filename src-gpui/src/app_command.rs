@@ -651,6 +651,11 @@ pub enum AppCommand {
     SetHistoryEnabled {
         enabled: bool,
     },
+    SetTrafficEnabled {
+        enabled: bool,
+    },
+    ImportTraffic,
+    ClearTraffic,
     SetHistoryOptions {
         options: HistoryOptionsPatch,
     },
@@ -1091,6 +1096,9 @@ impl AppCommand {
             Self::WatchProcess { .. } => "watch_process",
             Self::WatchPoints { .. } => "watch_points",
             Self::SetHistoryEnabled { .. } => "set_history_enabled",
+            Self::SetTrafficEnabled { .. } => "set_traffic_enabled",
+            Self::ImportTraffic => "import_traffic",
+            Self::ClearTraffic => "clear_traffic",
             Self::SetHistoryOptions { .. } => "set_history_options",
             Self::HistoryMove { .. } => "history_move",
             Self::HistoryResetDir { .. } => "history_reset_dir",
@@ -1492,7 +1500,8 @@ impl AppCommand {
             | Self::SetAiAccess { enabled }
             | Self::SetHotkeyEnabled { enabled }
             | Self::SetAutostart { enabled }
-            | Self::SetHistoryEnabled { enabled } => json!({ "enabled": enabled }),
+            | Self::SetHistoryEnabled { enabled }
+            | Self::SetTrafficEnabled { enabled } => json!({ "enabled": enabled }),
             Self::SetKernelSensors { enabled, replace } => {
                 json!({ "enabled": enabled, "replace": replace })
             }

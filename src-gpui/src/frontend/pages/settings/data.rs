@@ -5,6 +5,7 @@
 use super::super::section_rail::SectionCard;
 use super::*;
 use crate::frontend::units::{self, ByteUnit, ByteUnitExt, MEGA};
+use crate::frontend::widgets::ButtonExt;
 use crate::settings::Settings;
 
 /// The background interval the settings hold for `away` ("minimized" or
@@ -146,6 +147,100 @@ impl Desktop {
             vec![units],
         ));
         self.history_cards(cards, window, cx);
+        self.traffic_ledger_cards(cards, window, cx);
+    }
+
+    /// The traffic ledger: recording on or off, importing TrafficMonitor's
+    /// recorded days, and clearing what was recorded.
+    fn traffic_ledger_cards(
+        &self,
+        cards: &mut Vec<SectionCard>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let enabled = self.held.settings.traffic;
+        let toggle = self.setting_toggle(
+            "traffic",
+            "settings.data.traffic.title",
+            enabled,
+            |enabled| crate::app_command::AppCommand::SetTrafficEnabled { enabled },
+            window,
+            cx,
+        );
+        cards.push(self.setting_text(
+            "traffic",
+            "TransferIcon",
+            "settings.data.traffic.title",
+            if enabled {
+                "settings.data.traffic.on"
+            } else {
+                "settings.data.traffic.off"
+            },
+            vec![toggle],
+        ));
+        let busy = self.overlay.busy.contains("traffic");
+        let import = self
+            .btn(
+                "import-traffic",
+                label("settings.data.traffic.import"),
+                Some("DownloadIcon"),
+                Tone::Plain,
+            )
+            .inert(busy)
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.overlay.busy.insert("traffic".into());
+                this.request(
+                    crate::app_command::AppCommand::ImportTraffic,
+                    None,
+                    crate::app_command::RequestMeta::default(),
+                    window,
+                    cx,
+                );
+            }))
+            .into_any_element();
+        let clear = self
+            .btn(
+                "clear-traffic",
+                label("settings.data.traffic.clear"),
+                Some("TrashIcon"),
+                Tone::Plain,
+            )
+            .inert(busy)
+            .on_click(cx.listener(|this, _, window, cx| this.clear_traffic(window, cx)))
+            .into_any_element();
+        cards.push(self.setting_text(
+            "trafficLedger",
+            "StorageIcon",
+            "settings.data.traffic.ledger",
+            "settings.data.traffic.ledgerDesc",
+            vec![import, clear],
+        ));
+    }
+
+    /// Asks before deleting the traffic ledger: it holds every recorded hour
+    /// and cannot be recovered.
+    fn clear_traffic(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.ask(
+            label("settings.data.traffic.confirm.title"),
+            label("settings.data.traffic.confirm.body"),
+            label("settings.data.traffic.clear"),
+            true,
+            |this, window, cx| {
+                if this.options.fixture.is_some() {
+                    return;
+                }
+                this.overlay.busy.insert("traffic".into());
+                this.request(
+                    crate::app_command::AppCommand::ClearTraffic,
+                    None,
+                    crate::app_command::RequestMeta::default(),
+                    window,
+                    cx,
+                );
+            },
+            window,
+            cx,
+        );
     }
 
     pub(in crate::frontend) fn clear_history(

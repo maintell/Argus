@@ -92,6 +92,10 @@ pub enum Control {
     SetHistoryOptions(PathBuf, history::HistoryOptions),
     /// Close both writers and acknowledge after maintenance has quiesced.
     PauseHistory(Sender<()>),
+    /// Starts or stops the traffic ledger, keeping the folder it records into.
+    SetTraffic(bool),
+    /// Stops the ledger, deletes it, and starts it again when it was running.
+    ClearTraffic(Sender<()>),
     ResumeWatch {
         dir: PathBuf,
         keep_observation: bool,
@@ -449,6 +453,8 @@ impl Sampler {
                 let mut window: Option<Probe> = None;
                 let mut history: Option<HistoryRecorder> = None;
                 let mut traffic: Option<TrafficRecorder> = None;
+                let mut traffic_dir: Option<PathBuf> = None;
+                let mut traffic_enabled = true;
                 let mut watch = WatchSlot::default();
                 let mut maintenance = Maintenance::start();
                 let mut history_options = history::HistoryOptions::default();
@@ -550,6 +556,7 @@ impl Sampler {
                             if let Some(active) = &dir {
                                 watch.set_active_dir(active.clone());
                             }
+                            traffic_dir = dir.clone();
                             if history.as_ref().map(HistoryRecorder::directory) != dir.as_deref() {
                                 if let Some(mut recorder) = history.take() {
                                     recorder.stop(dir.is_none());
@@ -562,7 +569,7 @@ impl Sampler {
                                     rec.configure(history_options.recording);
                                     rec
                                 });
-                                traffic = dir.map(|p| {
+                                traffic = dir.clone().filter(|_| traffic_enabled).map(|p| {
                                     // One read of TrafficMonitor's days at start-up:
                                     // the ledger is cheap and this keeps the page's
                                     // numbers whole from the first draw.
@@ -570,6 +577,33 @@ impl Sampler {
                                     TrafficRecorder::start(argus_core::traffic::directory(&p))
                                 });
                             }
+                            continue;
+                        }
+                        Ok(Control::SetTraffic(on)) => {
+                            traffic_enabled = on;
+                            if let Some(mut recorder) = traffic.take() {
+                                recorder.stop();
+                            }
+                            if on {
+                                traffic = traffic_dir.clone().map(|p| {
+                                    TrafficRecorder::start(argus_core::traffic::directory(&p))
+                                });
+                            }
+                            continue;
+                        }
+                        Ok(Control::ClearTraffic(reply)) => {
+                            if let Some(mut recorder) = traffic.take() {
+                                recorder.stop();
+                            }
+                            if let Some(p) = &traffic_dir {
+                                let _ = argus_core::traffic::clear(p);
+                            }
+                            if traffic_enabled {
+                                traffic = traffic_dir.clone().map(|p| {
+                                    TrafficRecorder::start(argus_core::traffic::directory(&p))
+                                });
+                            }
+                            let _ = reply.send(());
                             continue;
                         }
                         Ok(Control::Watch(dir, action, reply)) => {
@@ -663,6 +697,23 @@ impl Sampler {
 
     pub fn send(&self, control: Control) {
         let _ = self.tx.send(control);
+    }
+
+    /// Starts or stops the traffic ledger.
+    pub fn set_traffic(&self, enabled: bool) {
+        self.send(Control::SetTraffic(enabled));
+    }
+
+    /// Deletes the traffic ledger with the recorder closed first, since the
+    /// file it writes cannot be removed while it is open.
+    pub fn clear_traffic(&self) -> Result<(), ClearHistoryError> {
+        let (tx, rx) = mpsc::channel();
+        self.send(Control::ClearTraffic(tx));
+        match rx.recv_timeout(Duration::from_secs(30)) {
+            Ok(()) => Ok(()),
+            Err(mpsc::RecvTimeoutError::Disconnected) => Ok(()),
+            Err(mpsc::RecvTimeoutError::Timeout) => Err(ClearHistoryError::SamplerStalled),
+        }
     }
 }
 

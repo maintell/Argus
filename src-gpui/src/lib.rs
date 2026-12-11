@@ -354,6 +354,9 @@ pub fn run() -> anyhow::Result<()> {
             history.clone(),
             saved.history_options(),
         ));
+        // The ledger is told whether it records before the folder arrives, so
+        // a start with traffic off never writes a single hour.
+        state.sampler.send(Control::SetTraffic(saved.traffic));
         state
             .sampler
             .send(Control::SetHistoryDir(saved.history.then_some(history)));

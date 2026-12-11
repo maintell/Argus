@@ -454,6 +454,19 @@
       "desktop": "Le moniteur de bureau est activé : cet intervalle ne s’applique pas, l’échantillonnage a lieu toutes les {seconds} s.",
       "taskbar": "Le moniteur de barre des tâches est activé : cet intervalle ne s’applique pas, l’échantillonnage a lieu toutes les {seconds} s.",
       "both": "Les moniteurs de bureau et de barre des tâches sont activés : cet intervalle ne s’applique pas, l’échantillonnage a lieu toutes les {seconds} s."
+    },
+    "traffic": {
+      "title": "Totaux de trafic",
+      "on": "Enregistre chaque heure les octets de chaque carte et les conserve pour la page Trafic.",
+      "off": "L’enregistrement est désactivé. Les données existantes sont conservées.",
+      "ledger": "Registre du trafic",
+      "ledgerDesc": "Importe les jours enregistrés par TrafficMonitor (réimporter ne compte jamais deux fois) ou supprime les données enregistrées. Les courbes et observations de l’historique ne sont pas touchées.",
+      "import": "Importer maintenant",
+      "clear": "Effacer les relevés de trafic",
+      "confirm": {
+        "title": "Effacer les relevés de trafic ?",
+        "body": "Tous les relevés horaires et les jours importés sont supprimés, sans retour possible. Les courbes et observations de l’historique ne sont pas touchées."
+      }
     }
   },
   "rules": {

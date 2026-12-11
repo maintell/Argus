@@ -150,6 +150,25 @@ pub fn set_history_enabled(app: &Host, enabled: bool) -> Result<SettingsView, St
     Ok(settings_view(app))
 }
 
+/// Starts or stops the traffic ledger; what is already recorded stays.
+pub fn set_traffic_enabled(app: &Host, enabled: bool) -> Result<SettingsView, String> {
+    app_commands::set_traffic_enabled(app.settings(), &app.app().sampler, enabled)?;
+    Ok(settings_view(app))
+}
+
+/// Reads TrafficMonitor's daily totals into the traffic ledger.
+pub fn import_traffic(app: &Host) -> Result<(), String> {
+    let dir = app.history_dir();
+    app_commands::import_traffic(&history_location(dir))
+        .map_err(|_| "the traffic ledger could not be imported".to_owned())
+}
+
+/// Deletes the traffic ledger, leaving history untouched.
+pub fn clear_traffic(app: &Host) -> Result<(), String> {
+    app_commands::clear_traffic(&app.app().sampler)
+        .map_err(|_| "the traffic ledger could not be cleared".to_owned())
+}
+
 pub fn set_history_options(
     app: &Host,
     options: HistoryOptionsPatch,

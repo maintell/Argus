@@ -1101,6 +1101,35 @@ pub fn set_history_enabled(
     Ok(())
 }
 
+/// Turns the traffic ledger on or off; existing records stay either way.
+pub fn set_traffic_enabled(
+    store: &SettingsStore,
+    sampler: &Sampler,
+    enabled: bool,
+) -> Result<(), String> {
+    store
+        .update(|s| s.traffic = enabled)
+        .map_err(|e| os_message::io_error(&e))?;
+    sampler.set_traffic(enabled);
+    Ok(())
+}
+
+/// Reads TrafficMonitor's daily totals into the ledger. Running it again only
+/// fills days that are missing or larger, so nothing is counted twice.
+pub fn import_traffic(location: &HistoryLocation<'_>) -> Result<(), HistoryCommandError> {
+    let path = location.write();
+    argus_core::traffic::import_traffic_monitor(&path)
+        .map(|_| ())
+        .map_err(|_| HistoryCommandError::Clear)
+}
+
+/// Deletes the traffic ledger, leaving history and observations alone.
+pub fn clear_traffic(sampler: &Sampler) -> Result<(), HistoryCommandError> {
+    sampler.clear_traffic().map_err(|err| match err {
+        ClearHistoryError::SamplerStalled => HistoryCommandError::SamplerStalled,
+        ClearHistoryError::Io(_) => HistoryCommandError::Clear,
+    })
+}
 pub fn set_history_options(
     store: &SettingsStore,
     sampler: &Sampler,

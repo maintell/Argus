@@ -454,6 +454,19 @@
       "desktop": "O monitor da área de trabalho está ativado: este intervalo não se aplica e a amostragem ocorre a cada {seconds} s.",
       "taskbar": "O monitor da barra de tarefas está ativado: este intervalo não se aplica e a amostragem ocorre a cada {seconds} s.",
       "both": "Os monitores da área de trabalho e da barra de tarefas estão ativados: este intervalo não se aplica e a amostragem ocorre a cada {seconds} s."
+    },
+    "traffic": {
+      "title": "Totais de tráfego",
+      "on": "Registra por hora os bytes de cada adaptador e os mantém para a página Tráfego.",
+      "off": "A gravação está desativada. Os dados existentes são mantidos.",
+      "ledger": "Registro de tráfego",
+      "ledgerDesc": "Importa os dias registrados pelo TrafficMonitor (importar de novo não conta em dobro) ou apaga os dados gravados. As curvas e observações do histórico não são afetadas.",
+      "import": "Importar agora",
+      "clear": "Apagar registros de tráfego",
+      "confirm": {
+        "title": "Apagar os registros de tráfego?",
+        "body": "Todos os registros por hora e os dias importados são apagados, sem como recuperar. As curvas e observações do histórico não são afetadas."
+      }
     }
   },
   "rules": {

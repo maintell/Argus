@@ -246,6 +246,8 @@ pub struct Settings {
     pub rules: Vec<ProcessRule>,
     /// Record history for the history page.
     pub history: bool,
+    /// Record per-adapter traffic totals beside the history (the traffic page).
+    pub traffic: bool,
     pub history_keep_days: Option<u32>,
     pub history_keep_bytes: Option<u64>,
     #[serde(deserialize_with = "lenient_monitor")]
@@ -299,6 +301,7 @@ impl Default for Settings {
             hotkey_enabled: true,
             rules: Vec::new(),
             history: true,
+            traffic: true,
             history_keep_days: HistoryLimit::default().days,
             history_keep_bytes: HistoryLimit::default().bytes,
             history_detail: HistoryDetail::default(),

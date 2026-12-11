@@ -450,6 +450,19 @@
       "desktop": "Die Desktopanzeige ist eingeschaltet: Dieses Intervall gilt derzeit nicht, Daten werden alle {seconds} s erfasst.",
       "taskbar": "Die Taskleistenanzeige ist eingeschaltet: Dieses Intervall gilt derzeit nicht, Daten werden alle {seconds} s erfasst.",
       "both": "Desktop- und Taskleistenanzeige sind eingeschaltet: Dieses Intervall gilt derzeit nicht, Daten werden alle {seconds} s erfasst."
+    },
+    "traffic": {
+      "title": "Datenverkehr",
+      "on": "Zeichnet die Bytes jedes Adapters stündlich auf und behält sie für die Seite „Datenverkehr“.",
+      "off": "Die Aufzeichnung ist aus. Vorhandene Daten bleiben erhalten.",
+      "ledger": "Verkehrsprotokoll",
+      "ledgerDesc": "Importiert die von TrafficMonitor aufgezeichneten Tage (erneutes Importieren zählt nicht doppelt) oder löscht die Verkehrsdaten. Verlaufskurven und Beobachtungen bleiben unberührt.",
+      "import": "Jetzt importieren",
+      "clear": "Verkehrsdaten löschen",
+      "confirm": {
+        "title": "Verkehrsdaten löschen?",
+        "body": "Alle stündlichen Aufzeichnungen und die importierten Tage werden gelöscht, ohne Wiederherstellung. Verlaufskurven und Beobachtungen bleiben unberührt."
+      }
     }
   },
   "rules": {

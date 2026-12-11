@@ -450,6 +450,19 @@
       "desktop": "The desktop monitor is on: this interval does not apply, and sampling runs every {seconds} s.",
       "taskbar": "The taskbar monitor is on: this interval does not apply, and sampling runs every {seconds} s.",
       "both": "The desktop and taskbar monitors are on: this interval does not apply, and sampling runs every {seconds} s."
+    },
+    "traffic": {
+      "title": "Traffic totals",
+      "on": "Records each adapter's bytes per hour and keeps them, for the Traffic page.",
+      "off": "Recording is off. Existing records are kept.",
+      "ledger": "Traffic ledger",
+      "ledgerDesc": "Imports the days TrafficMonitor recorded (importing again never counts twice), or deletes the traffic records. History curves and observations are untouched.",
+      "import": "Import now",
+      "clear": "Clear traffic records",
+      "confirm": {
+        "title": "Clear traffic records?",
+        "body": "Every hourly traffic record and the imported days are deleted, with no way back. History curves and observations are untouched."
+      }
     }
   },
   "rules": {

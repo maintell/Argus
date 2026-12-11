@@ -23,9 +23,10 @@ use argus_service::{Operation, Reply, Routed};
 
 pub use dispatch::{OnMain, execute, execute_on_main};
 pub use history::{
-    clear_history, history_channels, history_events, history_frame, history_move, history_open_dir,
-    history_points, history_range, history_reset_dir, history_table, history_usage,
-    set_history_enabled, set_history_options, watch_points, watch_process,
+    clear_history, clear_traffic, history_channels, history_events, history_frame, history_move,
+    history_open_dir, history_points, history_range, history_reset_dir, history_table, history_usage,
+    import_traffic, set_history_enabled, set_history_options, set_traffic_enabled, watch_points,
+    watch_process,
 };
 pub(crate) use process::set_extra_counters;
 pub use process::{
