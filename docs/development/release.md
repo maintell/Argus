@@ -159,6 +159,21 @@ pnpm commitlint --message "feat(ui): 新功能"  # 检查一条信息
 
 版本号写在 `Cargo.toml`（工作区）、`Cargo.lock`、`package.json` 和 `resources/app.json` 四处，由发布脚本统一修改，不要手动修改。
 
+### 本 fork 的修订号
+
+本仓库是上游 Argus 的 fork，显示的版本号在上游版本之后再加一位自己的修订号：上游为 `0.8.0` 时，本仓库从 `0.8.0.1` 起顺序递增，每完成一个功能、编译前加一。
+
+修订号写在 `resources/app.json` 的 `revision`，由下面两个命令读写，不要手改：
+
+```powershell
+pnpm fork:show   # 当前显示的版本，例如 0.8.0.3
+pnpm fork:bump   # 修订号加一，得到下一个功能后的版本号
+```
+
+上游版本变化时（运行 `pnpm release` 升级到新的上游版本），修订号从 `1` 重新开始。
+
+标签、更新比较与 `pnpm release` 仍只用三位语义化版本：修订号出现在关于页、托盘提示与文件的 `FileVersion`／`ProductVersion` 中，并占数值版本号的第四段（`0.8.0.3` 即 `0,8,0,3`）。因此同一个上游版本只能打一个 `v*` 标签，本仓库用修订号区分每次编译，而不是每次发版。
+
 ### 版本号的推断
 
 不指定版本时，按上一个标签以来的提交推断：

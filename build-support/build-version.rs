@@ -13,11 +13,12 @@ use std::{
 };
 
 pub struct BuildVersion {
-    /// `0.3.4`, or `0.3.4+583.g4c638d7`.
+    /// `0.8.0.1`, or `0.8.0.1+583.g4c638d7`: the upstream version, this
+    /// fork's revision, and a test build's commit.
     pub full: String,
-    /// The number of commits, for the last part of the numeric file version
-    /// (0 for a release build).
-    pub build: u16,
+    /// The four numbers of the numeric file version: the upstream version's
+    /// three parts and this fork's revision.
+    pub numeric: [u16; 4],
 }
 
 pub fn detect() -> BuildVersion {
@@ -66,13 +67,33 @@ pub fn detect() -> BuildVersion {
             "build metadata must be dot-separated [0-9A-Za-z-] identifiers: {metadata}"
         );
     }
+    // This fork shows its own revision after the upstream version: 0.8.0.1,
+    // 0.8.0.2 and so on. Comparisons keep using the upstream version alone,
+    // so an update never confuses the two.
+    let revision = read_revision(&dir);
+    let mut parts = version.split('.').map(|part| part.parse::<u16>().unwrap_or(0));
+    let numeric = [
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+        revision,
+    ];
+    let shown = format!("{version}.{revision}");
     BuildVersion {
         full: match &metadata {
-            Some(metadata) => format!("{version}+{metadata}"),
-            None => version,
+            Some(metadata) => format!("{shown}+{metadata}"),
+            None => shown,
         },
-        build: metadata
-            .and(count)
-            .map_or(0, |count| count.min(u32::from(u16::MAX)) as u16),
+        numeric,
     }
+}
+
+/// This fork's revision from `resources/app.json`, 0 when it is missing.
+fn read_revision(dir: &Path) -> u16 {
+    let manifest = dir.join("../resources/app.json");
+    std::fs::read(manifest)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .and_then(|value| value.get("revision").and_then(|revision| revision.as_u64()))
+        .map_or(0, |revision| revision.min(u64::from(u16::MAX)) as u16)
 }

@@ -1,8 +1,8 @@
 use std::{env, fs, path::PathBuf};
 
-/// `version` is the version the build shows; `build` the last part of the
-/// numeric file version.
-pub fn configure(version: &str, build: u16) {
+/// `version` is the version the build shows; `numeric` the four numbers of
+/// the numeric file version.
+pub fn configure(version: &str, numeric: [u16; 4]) {
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
@@ -12,8 +12,8 @@ pub fn configure(version: &str, build: u16) {
         serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let numeric = format!(
-        "{},{build}",
-        version.split(['-', '+']).next().unwrap().replace('.', ",")
+        "{},{},{},{}",
+        numeric[0], numeric[1], numeric[2], numeric[3]
     );
     let quote = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
     let icon = root
