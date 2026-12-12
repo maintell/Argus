@@ -4,6 +4,15 @@
 
 Modifications visibles par les utilisateurs dans chaque version d’Argus. Les numéros de version suivent la [gestion sémantique de version](https://semver.org/lang/fr/). Ce fichier est traduit du [journal des modifications en chinois simplifié](zh-CN.md), auquel il correspond entrée par entrée.
 
+## [0.8.0.2] - 2026-12-12
+
+La version v0.8.0.2 fait passer la mise à jour intégrée sur le dépôt de ce fork. La vérification et le téléchargement ne prennent plus que les Release de ce dépôt et n’utilisent plus le miroir de l’amont ; les programmes d’installation et les notes de version sont signés avec la clé de ce dépôt, et le manifeste des mises à jour est fourni avec chaque publication.
+
+### Nouvelles fonctionnalités
+
+- **Mise à jour intégrée**: La vérification et le téléchargement ne prennent que les GitHub Release de ce dépôt, avec le fichier `latest.json` fourni lors de la publication comme manifeste. Les programmes d’installation et les notes de version sont signés avec la clé de ce dépôt ; si la signature ou le numéro de version ne concorde pas, Argus ne télécharge rien et n’affiche pas non plus les notes de version.
+- **Comparaison des versions**: La comparaison porte d’abord sur le numéro de version amont, puis sur le numéro de révision : sous une même version amont, une révision plus récente peut être installée et une révision plus ancienne est refusée. La vérification des mises à jour et la décision d’installer un programme d’installation suivent cet ordre.
+
 ## [0.8.0.1](https://github.com/maintell/Argus/compare/v0.8.0...v0.8.0.1) - 2026-12-12
 
 La version v0.8.0.1 introduit les totaux de trafic. La page Trafic enregistre chaque heure le trafic reçu et envoyé de chaque carte réseau et liste en haut les totaux du jour, de la semaine, du mois et de l’année ; les quatre graphiques de droite couvrent les 24 dernières heures, les 30 derniers jours, les 12 derniers mois et toutes les années. Le registre du trafic se trouve dans le même dossier que l’historique et est conservé définitivement. Si TrafficMonitor est installé, Argus importe ses relevés quotidiens au démarrage.

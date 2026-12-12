@@ -4,6 +4,15 @@
 
 Cambios visibles para el usuario en cada versión de Argus. La numeración sigue el [versionado semántico](https://semver.org/lang/es/). Este archivo es una traducción del [registro de cambios en chino simplificado](zh-CN.md), con correspondencia entrada por entrada.
 
+## [0.8.0.2] - 2026-12-12
+
+La versión v0.8.0.2 traslada las actualizaciones desde la aplicación a este repositorio. La búsqueda y la descarga solo toman las versiones publicadas en este repositorio y ya no acceden a los espejos del proyecto original; los instaladores y el contenido de la actualización se firman con la clave de este repositorio, y el manifiesto de actualización se publica junto con la versión.
+
+### Nuevas funciones
+
+- **Actualizaciones desde la aplicación**: La búsqueda y la descarga solo toman las versiones de GitHub de este repositorio, con `latest.json` como manifiesto de actualización que se publica junto con la versión; los instaladores y el contenido de la actualización se firman con la clave de este repositorio, y si la firma o el número de versión no coinciden, no se descarga nada ni se muestran las novedades.
+- **Comparación de versiones**: La versión instalada se compara como «versión del proyecto original + número de revisión»: dentro de la misma versión del proyecto original, una revisión más reciente se puede instalar y una más antigua se rechaza; la búsqueda de actualizaciones y la decisión del instalador de actualizar siguen este mismo orden.
+
 ## [0.8.0.1](https://github.com/maintell/Argus/compare/v0.8.0...v0.8.0.1) - 2026-12-12
 
 La versión v0.8.0.1 incorpora las estadísticas de tráfico. La página «Tráfico» registra cada hora el tráfico recibido y enviado de cada adaptador; en la parte superior muestra los totales de hoy, esta semana, este mes y este año, y a la derecha las cuatro gráficas corresponden a las últimas 24 horas, los últimos 30 días, los últimos 12 meses y todos los años. El registro de tráfico se guarda en el mismo directorio que el historial y se conserva de forma permanente; si TrafficMonitor está instalado, al iniciar se importan sus registros diarios.

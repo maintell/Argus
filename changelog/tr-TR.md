@@ -4,6 +4,15 @@
 
 Her Argus sürümündeki kullanıcının görebileceği değişiklikler. Sürümler [Anlamsal Sürümleme](https://semver.org/) kurallarına uyar. Bu dosya, [Basitleştirilmiş Çince değişiklik günlüğünden](zh-CN.md) madde madde çevrilmiştir.
 
+## [0.8.0.2] - 2026-12-12
+
+v0.8.0.2, uygulama içi güncellemeleri bu depoya taşır. Denetim ve indirme yalnızca bu deponun GitHub Release sayfasından yapılır ve üst kaynağın aynasına artık başvurulmaz; yükleyiciler ile sürüm notları bu deponun kendi anahtarıyla imzalanır, güncelleme manifest dosyası her yayınla birlikte sunulur.
+
+### Yeni özellikler
+
+- **Uygulama içi güncellemeler**: Denetim ve indirme yalnızca bu deponun GitHub Release sayfasından yapılır; manifest dosyası, yayınla birlikte sunulan `latest.json` dosyasıdır. Yükleyicileri ve sürüm notlarını bu deponun kendi anahtarı imzalar; imza veya sürüm numarası uyuşmadığında Argus ne indirir ne de sürüm notlarını gösterir.
+- **Sürüm karşılaştırması**: Yüklü sürüm “üst kaynak sürüm numarası + revizyon numarası” olarak karşılaştırılır; aynı üst kaynak sürümü altında daha yeni revizyon yüklenebilir, daha eski olan reddedilir. Güncelleme denetimi ile yükleyicinin yükseltme kararı bu sırayı izler.
+
 ## [0.8.0.1](https://github.com/maintell/Argus/compare/v0.8.0...v0.8.0.1) - 2026-12-12
 
 v0.8.0.1, trafik toplamlarını sunar. “Trafik” sayfası her bağdaştırıcının indirme ve yükleme trafiğini saatlik kaydeder ve üstte bugünün, bu haftanın, bu ayın ve bu yılın toplamlarını listeler. Sağdaki dört grafik son 24 saati, son 30 günü, son 12 ayı ve tüm yılları gösterir. Trafik kaydı, geçmişle aynı klasörde tutulur ve kalıcı olarak saklanır. TrafficMonitor kuruluysa günlük kayıtları başlangıçta içe aktarılır.

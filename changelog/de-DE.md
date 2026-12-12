@@ -4,6 +4,15 @@
 
 Für Benutzer sichtbare Änderungen der einzelnen Argus-Versionen. Die Versionsnummern folgen der [semantischen Versionierung](https://semver.org/lang/de/). Diese Datei ist eine Übersetzung des [vereinfachten chinesischen Änderungsprotokolls](zh-CN.md) und entspricht ihm Eintrag für Eintrag.
 
+## [0.8.0.2] - 2026-12-12
+
+Version v0.8.0.2 stellt die Aktualisierung in der App auf dieses Repository um. Suche und Download beziehen nur noch die Releases dieses Repositorys und greifen nicht mehr auf den Upstream-Mirror zurück. Installationspaket und Versionshinweise werden mit dem eigenen Schlüssel dieses Repositorys signiert; das Manifest wird mit der Veröffentlichung ausgeliefert.
+
+### Neue Funktionen
+
+- **Aktualisierung in der App**: Suche und Download beziehen nur noch das GitHub Release dieses Repositorys; als Manifest dient das mit der Veröffentlichung ausgelieferte `latest.json`. Installationspaket und Versionshinweise signiert der eigene Schlüssel dieses Repositorys; stimmen Signatur oder Versionsnummer nicht, lädt Argus nichts herunter und zeigt auch keine Versionshinweise an.
+- **Versionsvergleich**: Eine installierte Version wird als „Upstream-Versionsnummer plus Revision“ verglichen. Unter derselben Upstream-Version lässt sich eine neuere Revision installieren, eine ältere wird abgelehnt. Updateprüfung und die Entscheidung des Installationsprogramms über eine Aktualisierung folgen dieser Reihenfolge.
+
 ## [0.8.0.1](https://github.com/maintell/Argus/compare/v0.8.0...v0.8.0.1) - 2026-12-12
 
 Version v0.8.0.1 führt die Datenverkehrsstatistik ein. Die Seite „Datenverkehr“ zeichnet die empfangenen und gesendeten Bytes jedes Adapters stündlich auf. Oben stehen die Summen für heute, diese Woche, diesen Monat und dieses Jahr; rechts zeigen vier Diagramme die letzten 24 Stunden, die letzten 30 Tage, die letzten 12 Monate und alle Jahre. Verkehrsdaten und Verlauf liegen im selben Ordner und bleiben dauerhaft erhalten; ist TrafficMonitor installiert, importiert Argus beim Start dessen Tagesaufzeichnungen.

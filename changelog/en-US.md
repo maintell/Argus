@@ -4,6 +4,15 @@
 
 User-visible changes in each Argus release. Versions follow [Semantic Versioning](https://semver.org/). This file is translated from the [Simplified Chinese changelog](zh-CN.md), entry for entry.
 
+## [0.8.0.2] - 2026-12-12
+
+v0.8.0.2 moves in-app updates to this repository. Checks and downloads use this repository’s Releases only and no longer reach the upstream mirror. Installers and release notes are signed with this repository’s own key, and the update manifest ships with each release.
+
+### Features
+
+- **In-app updates**: Checks and downloads use this repository’s GitHub Release only, with `latest.json` shipped by the release as the manifest. This repository’s key signs installers and release notes; when the signature or the version number does not match, Argus neither downloads nor shows the release notes.
+- **Version comparison**: An installed version compares as “upstream version plus revision”. Under the same upstream version, a newer revision can be installed and an older one is refused. Update checks and the installer’s upgrade decision both follow this order.
+
 ## [0.8.0.1](https://github.com/maintell/Argus/compare/v0.8.0...v0.8.0.1) - 2026-12-12
 
 v0.8.0.1 introduces traffic totals. The Traffic page records each adapter’s received and sent traffic by hour, and lists today’s, this week’s, this month’s and this year’s totals at the top. The four charts on the right show the last 24 hours, the last 30 days, the last 12 months and all years. The traffic ledger sits in the same folder as the history and is kept permanently. If TrafficMonitor is installed, Argus imports its daily records at start-up.
