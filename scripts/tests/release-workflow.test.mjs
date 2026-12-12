@@ -8,8 +8,6 @@ import test from "node:test";
 const workflows = readdirSync(new URL("../../.github/workflows/", import.meta.url));
 const workflow = readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8");
 
-const UPDATE_SIGNING_SECRETS = ["TAURI_SIGNING_PRIVATE_KEY", "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "ARGUS_PQ_SIGNING_KEY"];
-
 test("the only workflow is the release, and only a version tag starts it", () => {
   assert.deepEqual(workflows, ["release.yml"], "本仓库只保留 Windows 发版工作流");
   const events = /^on:\r?\n((?:[ \t]+\S.*\r?\n)*)/m.exec(workflow)?.[1] ?? "";
@@ -22,11 +20,19 @@ test("every action is pinned to a commit SHA", () => {
     assert.match(ref, /@[0-9a-f]{40}$/, `动作没有固定到提交 SHA：${ref}`);
 });
 
-test("the release needs no update signing keys", () => {
+test("the release signs its files with this fork's own key", () => {
   const names = [...workflow.matchAll(/\bsecrets\s*(?:\.\s*(\w+)|\[\s*['"]([^'"]+)['"]\s*\])/g)].map((match) =>
     (match[1] ?? match[2]).toUpperCase(),
   );
-  for (const name of UPDATE_SIGNING_SECRETS) assert(!names.includes(name), `发布工作流仍引用 ${name}`);
+  // Upstream's signing keys are not part of this repository.
+  for (const name of ["TAURI_SIGNING_PRIVATE_KEY", "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "ARGUS_PQ_SIGNING_KEY"])
+    assert(!names.includes(name), `发布工作流仍引用 ${name}`);
+  assert.ok(names.includes("ARGUS_UPDATE_KEY"), "发布工作流没有用本仓库的签名密钥");
+  // A release without its manifest would never reach an installed copy.
+  assert.match(workflow, /node scripts\/release\.mjs sign \$env:VERSION/);
+  assert.match(workflow, /node scripts\/release\.mjs check-signature/);
+  assert.match(workflow, /node scripts\/release\.mjs manifest \$env:VERSION/);
+  assert.match(workflow, /staged\/latest\.json/);
 });
 
 test("the x64 build publishes the installer, the portable executable and their checksums", () => {

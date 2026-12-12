@@ -24,6 +24,7 @@ export async function releaseFixture(t) {
     "scripts/lib/release-downloads.md",
     "scripts/lib/console-language.mjs",
     "scripts/lib/update-signature.mjs",
+    "scripts/lib/minisign.mjs",
     "resources/changelog.json",
   ])
     await copyFile(join(repository, file), join(root, file));

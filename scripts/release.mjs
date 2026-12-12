@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { t } from "./lib/console-language.mjs";
+import { decodeSecret, signFile } from "./lib/minisign.mjs";
 // The app's own changelog parser (plain TypeScript, run by Node's type
 // stripping): the workflow publishes exactly the entries the app finds.
 import { changelogEntries, outline, strayHeadings, untranslatedLines, withTranslation } from "./lib/release-notes.ts";
@@ -983,6 +984,24 @@ function checkPqSignature(version, file, data, optional) {
   );
 }
 
+/**
+ * Signs a release file with the fork's own key, kept in the environment of the
+ * release workflow and nowhere in the repository.
+ */
+function cmdSign([version, file, output]) {
+  if (!version || !file || !output)
+    fail(
+      t(
+        "用法：sign <版本> <文件> <签名输出>；私钥在环境变量 ARGUS_UPDATE_KEY 中",
+        "Usage: sign <version> <file> <signature output>; the secret key is in ARGUS_UPDATE_KEY",
+      ),
+    );
+  const secret = process.env.ARGUS_UPDATE_KEY;
+  if (!secret) fail(t("环境变量 ARGUS_UPDATE_KEY 未设置", "ARGUS_UPDATE_KEY is not set"));
+  const key = decodeSecret(secret);
+  writeFileSync(output, `${signFile(readFileSync(file), key, version)}\n`);
+}
+
 const [command, ...args] = process.argv.slice(2);
 const commands = {
   bump: cmdBump,
@@ -991,6 +1010,7 @@ const commands = {
   notes: cmdNotes,
   "release-notes": cmdReleaseNotes,
   manifest: cmdManifest,
+  sign: cmdSign,
   "check-signature": cmdCheckSignature,
 };
 if (commands[command]) commands[command](args);

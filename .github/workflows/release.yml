@@ -99,7 +99,8 @@ jobs:
           $entry = Get-ItemProperty $key
           if ($entry.DisplayVersion -ne $env:VERSION) { throw "卸载项的版本是 $($entry.DisplayVersion)" }
           # The tag names the released version: the upstream version plus this
-          # fork's revision (0.9.0.1), which the program shows and the installer writes.
+          # fork's revision (0.8.0.1), which the installer writes and the
+          # program shows.
           $shown = (Get-Item (Join-Path $dir "argus.exe")).VersionInfo.ProductVersion
           if ($shown -ne $env:VERSION) { throw "argus.exe 的版本是 $shown，应为 $env:VERSION" }
           node scripts/uninstall-smoke.mjs $dir
@@ -112,6 +113,26 @@ jobs:
           cp "$setup" staged/
           cp target/release/argus.exe "staged/Argus_${VERSION}_x64.exe"
           (cd staged && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      # The updater only takes a release whose installer and notes carry this
+      # fork's own signature, and reads the manifest attached to the latest one.
+      - name: Sign the release files and write the update manifest
+        shell: pwsh
+        env:
+          ARGUS_UPDATE_KEY: ${{ secrets.ARGUS_UPDATE_KEY }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = "staged/Argus_${env:VERSION}_x64-setup.exe"
+          node scripts/release.mjs sign $env:VERSION $setup staged/installer.minisig
+          node scripts/release.mjs release-notes $env:VERSION staged/release-notes.json
+          node scripts/release.mjs sign $env:VERSION staged/release-notes.json staged/release-notes.minisig
+          # The key must be the one this build trusts, or the app rejects every update.
+          node scripts/release.mjs check-signature $env:VERSION $setup staged/installer.minisig
+          if ($LASTEXITCODE -ne 0) { throw "安装包的签名与 resources/app.json 的公钥不符" }
+          # UTF-8 without a BOM: the app parses this manifest as JSON.
+          (node scripts/release.mjs manifest $env:VERSION $setup staged/installer.minisig staged/release-notes.json staged/release-notes.minisig) |
+            Set-Content -Path staged/latest.json -Encoding utf8
+          if ((Get-Item staged/latest.json).Length -eq 0) { throw "更新清单为空" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-x64

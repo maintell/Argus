@@ -14,7 +14,7 @@ async function fixture(t, version, translated = true, others = {}) {
   });
   const repository = resolve(import.meta.dirname, "../..");
   for (const dir of ["scripts/lib", "resources", "changelog"]) await mkdir(join(root, dir), { recursive: true });
-  for (const file of ["scripts/release.mjs", "scripts/lib/release-notes.ts", "scripts/lib/release-downloads.md", "scripts/lib/console-language.mjs", "scripts/lib/update-signature.mjs", "resources/changelog.json"])
+  for (const file of ["scripts/release.mjs", "scripts/lib/release-notes.ts", "scripts/lib/release-downloads.md", "scripts/lib/console-language.mjs", "scripts/lib/update-signature.mjs", "scripts/lib/minisign.mjs", "resources/changelog.json"])
     await copyFile(join(repository, file), join(root, file));
   // Without the post-quantum keys, which would also ask for .pqsig files
   // (release-pq.test.mjs covers them).
