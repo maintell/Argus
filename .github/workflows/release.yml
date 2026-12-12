@@ -123,14 +123,17 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $setup = "staged/Argus_${env:VERSION}_x64-setup.exe"
-          node scripts/release.mjs sign $env:VERSION $setup staged/installer.minisig
-          node scripts/release.mjs release-notes $env:VERSION staged/release-notes.json
-          node scripts/release.mjs sign $env:VERSION staged/release-notes.json staged/release-notes.minisig
+          # Signatures and the notes file stay out of the release assets: the
+          # manifest carries both, so only it is published besides the programs.
+          New-Item -ItemType Directory -Force -Path signed | Out-Null
+          node scripts/release.mjs sign $env:VERSION $setup signed/installer.minisig
+          node scripts/release.mjs release-notes $env:VERSION signed/release-notes.json
+          node scripts/release.mjs sign $env:VERSION signed/release-notes.json signed/release-notes.minisig
           # The key must be the one this build trusts, or the app rejects every update.
-          node scripts/release.mjs check-signature $env:VERSION $setup staged/installer.minisig
+          node scripts/release.mjs check-signature $env:VERSION $setup signed/installer.minisig
           if ($LASTEXITCODE -ne 0) { throw "安装包的签名与 resources/app.json 的公钥不符" }
           # UTF-8 without a BOM: the app parses this manifest as JSON.
-          (node scripts/release.mjs manifest $env:VERSION $setup staged/installer.minisig staged/release-notes.json staged/release-notes.minisig) |
+          (node scripts/release.mjs manifest $env:VERSION $setup signed/installer.minisig signed/release-notes.json signed/release-notes.minisig) |
             Set-Content -Path staged/latest.json -Encoding utf8
           if ((Get-Item staged/latest.json).Length -eq 0) { throw "更新清单为空" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
