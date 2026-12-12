@@ -4,7 +4,7 @@
 
 User-visible changes in each Argus release. Versions follow [Semantic Versioning](https://semver.org/). This file is translated from the [Simplified Chinese changelog](zh-CN.md), entry for entry.
 
-## [0.8.0.2] - 2026-12-12
+## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 v0.8.0.2 moves in-app updates to this repository. Checks and downloads use this repository’s Releases only and no longer reach the upstream mirror. Installers and release notes are signed with this repository’s own key, and the update manifest ships with each release.
 

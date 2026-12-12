@@ -4,7 +4,7 @@
 
 Für Benutzer sichtbare Änderungen der einzelnen Argus-Versionen. Die Versionsnummern folgen der [semantischen Versionierung](https://semver.org/lang/de/). Diese Datei ist eine Übersetzung des [vereinfachten chinesischen Änderungsprotokolls](zh-CN.md) und entspricht ihm Eintrag für Eintrag.
 
-## [0.8.0.2] - 2026-12-12
+## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 Version v0.8.0.2 stellt die Aktualisierung in der App auf dieses Repository um. Suche und Download beziehen nur noch die Releases dieses Repositorys und greifen nicht mehr auf den Upstream-Mirror zurück. Installationspaket und Versionshinweise werden mit dem eigenen Schlüssel dieses Repositorys signiert; das Manifest wird mit der Veröffentlichung ausgeliefert.
 

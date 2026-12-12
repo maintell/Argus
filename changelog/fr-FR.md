@@ -4,7 +4,7 @@
 
 Modifications visibles par les utilisateurs dans chaque version d’Argus. Les numéros de version suivent la [gestion sémantique de version](https://semver.org/lang/fr/). Ce fichier est traduit du [journal des modifications en chinois simplifié](zh-CN.md), auquel il correspond entrée par entrée.
 
-## [0.8.0.2] - 2026-12-12
+## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 La version v0.8.0.2 fait passer la mise à jour intégrée sur le dépôt de ce fork. La vérification et le téléchargement ne prennent plus que les Release de ce dépôt et n’utilisent plus le miroir de l’amont ; les programmes d’installation et les notes de version sont signés avec la clé de ce dépôt, et le manifeste des mises à jour est fourni avec chaque publication.
 

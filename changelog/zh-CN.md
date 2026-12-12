@@ -4,7 +4,7 @@
 
 Argus 各版本的用户可见变更。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)；本文件由 `pnpm release` 根据 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/v1.0.0/) 提交信息生成，发布说明取自对应条目，其他语言的版本由本文件逐条翻译而来。
 
-## [0.8.0.2] - 2026-12-12
+## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 v0.8.0.2 把应用内更新改到本仓库。检查与下载只取本仓库的 Release，不再访问上游的镜像；安装包与更新内容用本仓库自己的密钥签名，更新清单随发布一起提供。
 

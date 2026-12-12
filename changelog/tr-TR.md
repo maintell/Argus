@@ -4,7 +4,7 @@
 
 Her Argus sürümündeki kullanıcının görebileceği değişiklikler. Sürümler [Anlamsal Sürümleme](https://semver.org/) kurallarına uyar. Bu dosya, [Basitleştirilmiş Çince değişiklik günlüğünden](zh-CN.md) madde madde çevrilmiştir.
 
-## [0.8.0.2] - 2026-12-12
+## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 v0.8.0.2, uygulama içi güncellemeleri bu depoya taşır. Denetim ve indirme yalnızca bu deponun GitHub Release sayfasından yapılır ve üst kaynağın aynasına artık başvurulmaz; yükleyiciler ile sürüm notları bu deponun kendi anahtarıyla imzalanır, güncelleme manifest dosyası her yayınla birlikte sunulur.
 
