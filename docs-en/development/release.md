@@ -18,7 +18,7 @@ Before routine commits and branch pushes, run verification matching the scope of
 
 ### check
 
-[`check.yml`](../../.github/workflows/check.yml) runs on pull requests, is invoked by `nightly.yml` and `release.yml`, and can be triggered manually from Actions or with `gh workflow run check.yml`. It checks:
+`check.yml` runs on pull requests, is invoked by `nightly.yml` and `release.yml`, and can be triggered manually from Actions or with `gh workflow run check.yml`. It checks:
 
 - Commit message format (pull requests only, including the PR title)
 - Dependency security audits: `pnpm audit --audit-level low` and `cargo audit`
@@ -29,11 +29,11 @@ Before routine commits and branch pushes, run verification matching the scope of
 
 ### package
 
-[`package.yml`](../../.github/workflows/package.yml) can be run manually (`gh workflow run package.yml -f arch=arm64`) and is called by nightly. It builds unsigned test installers and portable executables directly on `windows-11-arm` or `windows-latest`, runs silent install/uninstall smoke tests, and uploads artifacts without test certificates or creating a Release.
+`package.yml` can be run manually (`gh workflow run package.yml -f arch=arm64`) and is called by nightly. It builds unsigned test installers and portable executables directly on `windows-11-arm` or `windows-latest`, runs silent install/uninstall smoke tests, and uploads artifacts without test certificates or creating a Release.
 
 ### nightly
 
-[`nightly.yml`](../../.github/workflows/nightly.yml) runs daily at 18:23 UTC (02:23 Beijing time) and can be triggered manually with `gh workflow run nightly.yml`. Pushes to `main` do not trigger checks, so nightly validates `main` once per day.
+`nightly.yml` runs daily at 18:23 UTC (02:23 Beijing time) and can be triggered manually with `gh workflow run nightly.yml`. Pushes to `main` do not trigger checks, so nightly validates `main` once per day.
 
 Nightly also runs machine-mutating checks that require a disposable environment: each hosted runner job is ephemeral, runs elevated, and has UAC disabled.
 
@@ -123,7 +123,7 @@ node scripts/live-tests.mjs [group...]   # --list lists all groups
 
 ### website
 
-[`website.yml`](../../.github/workflows/website.yml) can be run manually on `main` and is also invoked by `release.yml` after release publication. It builds docs and download pages from the published stable release, syncs both update manifests, and verifies public downloads, update manifests, website pages, and domain redirects; see [Website and Release Mirror](website.md).
+`website.yml` can be run manually on `main` and is also invoked by `release.yml` after release publication. It builds docs and download pages from the published stable release, syncs both update manifests, and verifies public downloads, update manifests, website pages, and domain redirects; see [Website and Release Mirror](website.md).
 
 ## Commit Messages
 
@@ -513,13 +513,15 @@ In-app updates install only packages signed with this key. The signature also co
 > [!CAUTION]
 > Never pass private keys on the command line or write them to logs.
 
-The repository keeps its existing release key, public key, and Actions Secrets without rotating keys. The release workflow maps Secrets to `ARGUS_SIGNING_PRIVATE_KEY` and `ARGUS_SIGNING_PRIVATE_KEY_PASSWORD`, read only inside the signer process. The signer expects the Base64 private key text, so the environment variable must hold the Base64 content.
+The repository uses its own Ed25519 key pair: the public key is `updater.pubkey` in `resources/app.json`, and the private key lives only in the Actions Secret `ARGUS_UPDATE_KEY` and in the maintainer's `%USERPROFILE%\.argus-fork\update-signing-key.txt`. `updater.pqPubkeys` is empty and `pqRequired` is `false`, so this repository publishes no post-quantum signatures yet.
 
-Signing private keys (including the post-quantum key `ARGUS_PQ_SIGNING_KEY`) are exposed only to the dedicated signing step. Build steps receive no private keys and handle compiling the app and signer, running build scripts, bundling, and NSIS. The signing step executes only the prebuilt `target/debug/argus-update-signer.exe` without compiling or running anything else. `scripts/tests/release-workflow.test.mjs` enforces this separation in `.github/workflows/release.yml`.
+Replacing the key stops updates for installed copies: the public key is compiled into the program, and they trust only theirs. `scripts/lib/minisign.mjs` generates and uses this repository's key; the Secret holds the Base64 of the `keyId` and the 32-byte seed. Signing happens inside the release workflow's build job, where `ARGUS_UPDATE_KEY` reaches the step as an environment variable and never appears on a command line, in a log or in the repository.
+
+Without a public key in `resources/app.json`, `pnpm release` and the release workflow both refuse to continue (`requirePubkey()`).
 
 ### Signing Installers
 
-The release workflow signs final installers with `argus-update-signer`, then verifies them with `node scripts/release.mjs check-signature` against the public key in `resources/app.json`. Build local installers with `start.bat build installer`.
+The release workflow signs the final installer with `node scripts/release.mjs sign <version> <installer> <signature>`, then verifies it with `check-signature` against the public key in `resources/app.json`; a signature that does not match fails the step, and no release is created. Build local installers with `start.bat build installer`; signing locally needs `ARGUS_UPDATE_KEY` of your own.
 
 ### Signing Release Notes
 

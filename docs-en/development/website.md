@@ -96,7 +96,7 @@ The workflow invokes a pinned version of Wrangler through `website/scripts/deplo
 
 GitHub Actions uses the Secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID`. The deploy token grants `Individual Workers Editor` on the four `argustask-*` Workers and `Workers Routes Write` on `argustask.com`.
 
-When `ARGUS_WEBSITE_DEPLOY=true`, completing a GitHub Release invokes [`website.yml`](../../.github/workflows/website.yml); it can also be triggered manually from Actions on `main`. The workflow deploys only from `main` or version tags and aborts before building if the ref does not match or the token or account ID is missing.
+When `ARGUS_WEBSITE_DEPLOY=true`, completing a GitHub Release invokes `website.yml`; it can also be triggered manually from Actions on `main`. The workflow deploys only from `main` or version tags and aborts before building if the ref does not match or the token or account ID is missing.
 
 ## Search Engines and Language Models
 

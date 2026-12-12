@@ -21,7 +21,7 @@
 - 静默安装，核对卸载项与程序版本，再静默卸载。
 - 生成 `SHA256SUMS.txt`，发布 GitHub Release，正文取自更新日志。
 
-本仓库的发布不签名，也不生成更新清单。`resources/app.json` 里的公钥仍是上游的，从本仓库发布的产物没有签名。客户端的清单固定取自上游（`src-gpui/src/updater.rs` 中的 `Ray-lea/Argus` 与 `argustask.com`），已安装的副本继续按上游的发布更新。要像上游那样签名发布，需要维护者手上的私钥，见[更新签名密钥](#更新签名密钥)。
+本仓库用自己的密钥签名发布，并把更新清单随 Release 一起发布。安装包与 `release-notes.json` 由 `node scripts/release.mjs sign` 签名，私钥在 Actions Secret `ARGUS_UPDATE_KEY`；随后 `manifest` 生成 `latest.json` 一并上传。客户端的清单只取本仓库的 Release，不再访问上游镜像，见[更新签名密钥](#更新签名密钥)。
 
 ### 会改动机器的检查
 
@@ -172,11 +172,13 @@ pnpm fork:bump   # 修订号加一，得到下一个功能后的版本号
 
 上游版本变化时（并入上游的新版本后），修订号从 `1` 重新开始。
 
-版本号本身由上游决定，`pnpm release` 不会修改它，也不会自行推断次版本号：一次发布就是「上游版本号 + 当前修订号」，例如 `v0.8.0.1`。这个四段的版本贯穿全程——标签、Release 标题、安装包文件名（`Argus_0.8.0.1_x64-setup.exe`）、卸载项的 `DisplayVersion`、更新日志条目（`## [0.8.0.1]`）、程序的 `FileVersion`／`ProductVersion` 与关于页都用它，同时占数值版本号的第四段（`0.8.0.1` 即 `0,8,0,1`）。同一上游版本下每加一次修订号就发一次版。
+版本号本身由上游决定，`pnpm release` 不会修改它，也不会自行推断次版本号。一次发布就是“上游版本号 + 当前修订号”，例如 `v0.8.0.1`。
+
+这个四段的版本贯穿全程。标签、Release 标题、安装包文件名（`Argus_0.8.0.1_x64-setup.exe`）、卸载项的 `DisplayVersion` 与更新日志条目（`## [0.8.0.1]`）都用它。程序的 `FileVersion`／`ProductVersion` 与关于页也用它，数值版本号的第四段同样是修订号（`0.8.0.1` 即 `0,8,0,1`）。同一上游版本下每加一次修订号就发一次版。
 
 ### 版本号的推断
 
-`pnpm release` 不再推断版本级别：发布版本由「上游版本号 + 修订号」决定，要加修订号请运行 `pnpm fork:bump`。提交类型只影响更新日志的小节归类。
+`pnpm release` 不再推断版本级别：发布版本由上游版本号与修订号决定，要加修订号请运行 `pnpm fork:bump`。提交类型只影响更新日志的小节归类。
 
 1.0.0 和预发布版本需要显式指定。
 
@@ -428,30 +430,34 @@ GitHub Release 包含以下文件：
 
 ## 更新签名密钥
 
-以下密钥用于应用内更新的验证，与 Windows 代码签名证书分开管理。本仓库的发布不签名，也没有配置这些 Secrets：以下各节说明上游的发布流程与签名工具的行为，改动签名相关代码时按此核对。Windows Authenticode 的测试接入见 [Windows 代码签名](signing.md)，本仓库不运行测试签名工作流。
+以下密钥用于应用内更新的验证，与 Windows 代码签名证书分开管理。本仓库使用自己生成的 Ed25519 密钥对：公钥在 `resources/app.json` 的 `updater.pubkey`。私钥只在两个位置：Actions Secret `ARGUS_UPDATE_KEY` 与维护者本机的 `%USERPROFILE%\.argus-fork\update-signing-key.txt`。
+
+`updater.pqPubkeys` 为空、`pqRequired` 为 `false`，本仓库暂不发布后量子签名。Windows Authenticode 的测试接入见 [Windows 代码签名](signing.md)，本仓库不运行测试签名工作流。
 
 应用内更新只安装用这把密钥签名的安装包。签名同时覆盖版本号（可信注释中的 `version:` 字段，安装前再次校验）。这与代码签名无关，消除不了 SmartScreen 提示。
 
 > [!CAUTION]
 > 不要把私钥写进命令行或日志。
 
-上游仓库继续使用现有的发布密钥、公钥与 Actions Secrets，迁移不生成新密钥。上游的发布工作流将已有 Secrets 映射为 `ARGUS_SIGNING_PRIVATE_KEY` 与 `ARGUS_SIGNING_PRIVATE_KEY_PASSWORD`，仅在签名工具进程内读取。签名工具接收既有的 Base64 私钥文本，环境变量须保存密钥的 Base64 内容。
+换密钥会让已安装的副本收不到更新：公钥编译在程序里，它们只认自己那把。本仓库的密钥由 `scripts/lib/minisign.mjs` 生成与使用，Secret 的内容是 `keyId` 与 32 字节种子拼成的 Base64。
 
-签名私钥（包括后量子私钥 `ARGUS_PQ_SIGNING_KEY`）只设在上游发布工作流的单独签名步骤上。构建步骤不带私钥，编译应用与签名工具、运行依赖的构建脚本、打包与 NSIS 都在其中进行。签名步骤只运行构建步骤编好的 `target/debug/argus-update-signer.exe`，不编译，也不运行其他程序。本仓库的 `scripts/tests/release-workflow.test.mjs` 核对发布工作流不引用这些密钥。
+签名只在发布工作流的构建作业里进行。私钥经 `ARGUS_UPDATE_KEY` 传入该步骤的环境变量，不出现在命令行、日志与仓库中。
+
+`resources/app.json` 里没有公钥时，`pnpm release` 与发布工作流都会拒绝继续，见 `requirePubkey()`。
 
 ### 安装包的签名
 
-上游的发布工作流使用 `argus-update-signer` 为最终安装包签名，再用 `node scripts/release.mjs check-signature` 和 `resources/app.json` 中的公钥校验；本仓库的发布跳过这两步。本地构建安装包使用 `start.bat build installer`。
+发布工作流用 `node scripts/release.mjs sign <版本> <安装包> <签名文件>` 为最终安装包签名，再用 `check-signature` 与 `resources/app.json` 中的公钥校验。签名与公钥不符时该步骤失败，Release 不会创建。本地构建安装包使用 `start.bat build installer`，本地签名需要自行提供 `ARGUS_UPDATE_KEY`。
 
 ### 更新内容的签名
 
-更新对话框显示的更新内容同样签名，上游的发布工作流依次执行：
+更新对话框显示的更新内容同样签名，发布工作流依次执行：
 
-1. `node scripts/release.mjs release-notes <版本> release-notes.json` 写出更新内容的 JSON（不带私钥的步骤）。
-2. 签名步骤运行 `argus-update-signer <版本> <文件>`，与安装包一起用同一私钥签名，并把版本号写进可信注释。
-3. `check-signature` 校验签名（不带私钥的步骤）。
+1. `node scripts/release.mjs release-notes <版本> release-notes.json` 写出更新内容的 JSON。
+2. `node scripts/release.mjs sign <版本> release-notes.json release-notes.minisig`，与安装包用同一私钥签名，并把版本号写进可信注释。
+3. `node scripts/release.mjs manifest <版本> <安装包> <安装包签名> release-notes.json <更新内容签名>` 生成 `latest.json`，其中带安装包的签名、更新内容的签名与更新内容原文。
 
-JSON 包含该版本及之前最近 15 个版本的 `changelog/zh-CN.md` 条目。每个条目以 `translations` 按语言标签附上其他语言同一版本的译文：仍是草稿的译文不附。总大小超过应用接受的 512 KiB 时，省略较早的版本。
+更新内容取 `changelog/zh-CN.md` 中该版本及之前最近 15 个版本的条目，签名覆盖其原文，应用校验通过后才解析。
 
 应用只显示验签通过且版本号一致的更新内容，并按界面语言选用译文。缺少对应译文时，繁体中文界面显示简体中文，其他语言显示英文；英文也缺少时显示中文。
 

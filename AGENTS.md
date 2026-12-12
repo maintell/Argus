@@ -27,7 +27,7 @@ Argus 是 Windows 任务管理器：Rust 采集层 `argus-core`（NT 原生接�
 - 破坏性变更（不再读取旧的数据格式、移除兼容代码、删除功能）每次都要先征得用户同意，并说明收益与维护负担；一次同意只对那一项有效。默认保持已有的数据与行为可用。读取或迁移 0.5 及之后版本写下的设置与数据的代码是升级兼容，不要当作遗留代码清理。
 - 推送、打标签和发布要等用户明确要求。版本号只通过 `pnpm release` 修改，不要手改 `Cargo.toml`、`Cargo.lock`、`package.json`、`resources/app.json` 里的版本；只在用户要求发布时运行它，推送 `v*` 标签就是正式发布。
 - 本仓库的版本是「上游语义化版本 + 修订号」：上游 `0.8.0` 时从 `0.8.0.1` 起，每完成一个功能、编译前运行 `pnpm fork:bump` 加一（查看用 `pnpm fork:show`）。修订号在 `resources/app.json` 的 `revision`；版本号本身只随并入上游而变，`pnpm release` 不会改动它，也绝不自己拍一个上游还没有的次版本号。标签、Release 标题、安装包文件名、卸载项、更新日志条目与程序显示的都是这四段（`v0.8.0.1`、`Argus v0.8.0.1`、`Argus_0.8.0.1_x64-setup.exe`）。上游版本变化时修订号回到 `1`。详见 `docs/development/release.md#本-fork-的修订号`。
-- 更新签名公钥在 `resources/app.json` 的 `updater.pubkey`。不要生成新密钥替换它（已安装的版本只认旧公钥，用户会收不到更新），不要取消签名对版本号的校验；私钥只在 GitHub Secrets 和维护者本机，不要读取或要求用户提供。后量子公钥 `updater.pqPubkeys` 与 `pqRequired` 同样只由维护者按 `docs/development/release.md#后量子签名` 的阶段改动；测试与模拟只在一次性的工作树或临时克隆里换用临时密钥，不提交。
+- 更新签名用的是本 fork 自己的密钥：公钥在 `resources/app.json` 的 `updater.pubkey`，私钥只在 GitHub Actions Secret `ARGUS_UPDATE_KEY` 与维护者本机的 `%USERPROFILE%\.argus-fork\update-signing-key.txt`，不要读取、打印或要求用户提供私钥，也不要提交任何一份。发布工作流用 `node scripts/release.mjs sign` 签名安装包与更新内容，再由 `manifest` 生成 `latest.json`；换密钥会让已安装的旧版本收不到更新（它们只认编译进去的那把公钥），确有需要时先征得同意并说明这一后果。不要取消签名对版本号的校验。`updater.pqPubkeys` 为空、`pqRequired` 为 false：本 fork 暂不发布后量子签名，要改动时须同时生成 ML-DSA-65 密钥并更新清单；测试与模拟只在一次性的工作树或临时克隆里换用临时密钥，不提交。
 - 不要在开发机上运行打包出来的安装程序：它会覆盖已安装 Argus 的卸载项和快捷方式（见 `packaging/AGENTS.md`）。
 
 ## 不要打扰正在使用的桌面
