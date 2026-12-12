@@ -536,7 +536,7 @@
       "downloadedOf": "Téléchargé {received} de {total} à partir de {source}.",
       "checked": "Dernière vérification : {time}.",
       "checkedFrom": "Dernière vérification : {time}, de {source}.",
-      "source": "Les mises à jour proviennent de GitHub Releases ou du miroir officiel d’Argus. La signature du programme d’installation est vérifiée avant l’installation."
+      "source": "Les mises à jour viennent de GitHub Releases ; la signature du programme d’installation est vérifiée avant l’installation."
     },
     "restart": "Redémarrer et mettre à jour",
     "download": "Télécharger",
@@ -559,13 +559,13 @@
     "route": {
       "label": "Source de téléchargement",
       "desc": "Les proxys GitHub sont exploités par des tiers, qui peuvent voir l’adresse IP de ce PC et les fichiers téléchargés. Les programmes d’installation doivent passer la vérification de signature et de version.",
-      "auto": "Automatique (GitHub, miroir officiel, puis proxys)",
+      "auto": "Automatique (GitHub, puis proxys)",
       "direct": "GitHub uniquement",
       "proxy": "Via le proxy GitHub uniquement"
     },
     "proxy": {
       "label": "Proxy GitHub",
-      "fallback": "Si GitHub et le miroir officiel ne sont pas disponibles, Argus essaie ce proxy, puis les autres proxys intégrés.",
+      "fallback": "Si GitHub est inaccessible, ce proxy puis les autres proxys intégrés sont essayés tour à tour.",
       "only": "Toutes les demandes de mise à jour passent par ce proxy.",
       "custom": "Personnalisé…"
     },

@@ -514,7 +514,7 @@
       "downloadedOf": "{source} から {total} 中 {received} をダウンロードしました。",
       "checked": "最終チェック日：{time}。",
       "checkedFrom": "最終チェック：{time}、{source} から。",
-      "source": "アップデートは GitHub リリースまたは公式 Argus ミラーから提供されます。Argus は、インストール前にインストーラーの署名を検証します。"
+      "source": "更新は GitHub Releases から取得し、インストール前にインストーラーの署名を検証します。"
     },
     "restart": "再起動とアップデート",
     "download": "ダウンロード",
@@ -537,13 +537,13 @@
     "route": {
       "label": "ダウンロード元",
       "desc": "GitHub プロキシは第三者が運営しており、この PC の IP アドレスとダウンロード対象のファイルを把握できます。インストーラーは署名とバージョン番号の検証に合格する必要があります。",
-      "auto": "自動（GitHub、公式ミラー、その後プロキシ）",
+      "auto": "自動（GitHub、その後プロキシ）",
       "direct": "GitHubのみ",
       "proxy": "GitHub プロキシのみ"
     },
     "proxy": {
       "label": "GitHub プロキシ",
-      "fallback": "GitHub と公式ミラーが利用できない場合、Argus はこのプロキシを試行し、次に他の組み込みプロキシを試行します。",
+      "fallback": "GitHub に接続できないときは、このプロキシと他の内蔵プロキシを順に試します。",
       "only": "すべての更新リクエストはこのプロキシを経由します。",
       "custom": "カスタム…"
     },

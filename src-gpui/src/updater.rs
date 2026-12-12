@@ -4,7 +4,8 @@
 //! is downloaded right away but installed only when the user asks, because
 //! installing exits Argus. Each channel has a manifest attached to the latest
 //! stable release (`latest.json`, `beta.json`, written by the release
-//! workflow), fetched from GitHub, the official mirror, or a GitHub proxy. The
+//! workflow), fetched from this fork's GitHub Releases or through a GitHub
+//! proxy. The
 //! installer must carry a signature from the key in resources/app.json that also
 //! covers its version (the trusted comment's `version:`), so a proxy can
 //! withhold an update but not alter or downgrade one. Builds that list
@@ -34,10 +35,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::settings::{UpdateChannel, UpdateRoute};
 
-/// The upstream repository and its official release distribution hosts.
-pub(crate) const REPO: &str = "https://github.com/Ray-lea/Argus";
-const OFFICIAL_FEEDS: &str = "https://update.argustask.com";
-const OFFICIAL_DOWNLOADS: &str = "https://dl.argustask.com";
+/// This fork's repository, whose releases carry its own manifests
+/// (`latest.json`). The upstream hosts serve upstream builds, signed with a
+/// key this build does not trust, so they are no source here.
+pub(crate) const REPO: &str = "https://github.com/maintell/Argus";
 /// Public GitHub proxies that served release downloads byte for byte when
 /// they were picked (2026-10). They come and go; users can enter their own.
 pub use argus_app::config::PROXY_PRESETS;
@@ -297,7 +298,6 @@ pub fn reset(app: &Host) {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum ReleaseSource {
     GitHub,
-    Official,
     Proxy(String),
 }
 
@@ -305,7 +305,6 @@ impl ReleaseSource {
     fn label(&self) -> String {
         match self {
             Self::GitHub => "GitHub".into(),
-            Self::Official => "argustask.com".into(),
             Self::Proxy(prefix) => Url::parse(prefix)
                 .ok()
                 .and_then(|url| url.host_str().map(str::to_owned))
@@ -319,7 +318,6 @@ impl ReleaseSource {
             UpdateChannel::Beta => "beta.json",
         };
         match self {
-            Self::Official => via(&format!("{OFFICIAL_FEEDS}/{file}"), None),
             Self::GitHub => via(&format!("{REPO}/releases/latest/download/{file}"), None),
             Self::Proxy(prefix) => via(
                 &format!("{REPO}/releases/latest/download/{file}"),
@@ -334,24 +332,23 @@ impl ReleaseSource {
 
     fn artifact_for(&self, original: &Url, version: &str, arch: &str) -> Result<Url, String> {
         let file = file_name_for(version, arch).ok_or_else(|| tr!("updater.invalidVersion"))?;
-        let upstream = format!("{REPO}/releases/download/v{version}/{file}");
-        let mirror = format!("{OFFICIAL_DOWNLOADS}/v{version}/{file}");
-        let github_url = if original.as_str() == mirror {
-            upstream.as_str()
-        } else {
-            original.as_str()
-        };
+        let expected = format!("{REPO}/releases/download/v{version}/{file}");
         match self {
             // Direct requests go to GitHub alone: another host a manifest
             // names would learn this computer's address. A proxy's own host
             // stays the one asked.
-            Self::GitHub => via(github_url, None)
+            Self::GitHub => via(original.as_str(), None)
                 .ok()
                 .filter(on_github)
                 .ok_or_else(|| tr!("updater.addressInvalid")),
-            Self::Proxy(prefix) => via(github_url, Some(prefix)),
-            Self::Official if github_url == upstream => via(&mirror, None),
-            Self::Official => Err(tr!("updater.notFound")),
+            Self::Proxy(prefix) => {
+                // The build file names its own release here; a manifest that
+                // names another host is not followed through this proxy.
+                if original.as_str() != expected {
+                    return Err(tr!("updater.notFound"));
+                }
+                via(original.as_str(), Some(prefix))
+            }
         }
     }
 }
@@ -367,7 +364,6 @@ fn sources(route: UpdateRoute, proxy: &str) -> Vec<ReleaseSource> {
         UpdateRoute::Auto => {
             let mut all = vec![
                 ReleaseSource::GitHub,
-                ReleaseSource::Official,
                 ReleaseSource::Proxy(proxy.into()),
             ];
             all.extend(
@@ -623,8 +619,7 @@ async fn find(channel: UpdateChannel, source: &ReleaseSource) -> Result<Option<U
 /// Whether `channel` offers `version`: the stable channel releases alone,
 /// the beta channel prereleases as well.
 fn offers(channel: UpdateChannel, version: &str) -> bool {
-    channel == UpdateChannel::Beta
-        || semver::Version::parse(version).is_ok_and(|version| version.pre.is_empty())
+    channel == UpdateChannel::Beta || !crate::version::is_prerelease(version)
 }
 
 /// Checks the chosen channel and downloads a newer release. Does nothing while
@@ -1031,26 +1026,13 @@ fn discard(app: &Host) {
 }
 
 fn newer(version: &str, than: &str) -> bool {
-    match (
-        semver::Version::parse(version),
-        semver::Version::parse(than),
-    ) {
-        (Ok(a), Ok(b)) => a > b,
-        _ => false,
-    }
+    crate::version::is_newer(version, than)
 }
 
-/// Whether release `version` ranks above `than` by SemVer precedence, which
-/// leaves build metadata out: of two builds of one release, neither was
-/// withdrawn for the other.
+/// Whether release `version` ranks above `than`: the version first, then this
+/// fork's revision, so a later revision of the same upstream version counts.
 fn ranks_above(version: &str, than: &str) -> bool {
-    match (
-        semver::Version::parse(version),
-        semver::Version::parse(than),
-    ) {
-        (Ok(a), Ok(b)) => a.cmp_precedence(&b).is_gt(),
-        _ => false,
-    }
+    crate::version::is_newer(version, than)
 }
 
 /// Whether an installer kept from an earlier run may still be offered in
@@ -1058,7 +1040,7 @@ fn ranks_above(version: &str, than: &str) -> bool {
 fn restorable(pending: &Pending, channel: UpdateChannel) -> bool {
     pending.channel == channel
         && offers(channel, &pending.version)
-        && newer(&pending.version, env!("CARGO_PKG_VERSION"))
+        && newer(&pending.version, env!("ARGUS_VERSION"))
         && file_name(&pending.version).as_deref() == Some(pending.file.as_str())
 }
 
@@ -1530,9 +1512,8 @@ mod tests {
         );
         let auto = sources(UpdateRoute::Auto, PROXY_PRESETS[1]);
         assert_eq!(auto[0], ReleaseSource::GitHub);
-        assert_eq!(auto[1], ReleaseSource::Official);
-        assert_eq!(auto[2], ReleaseSource::Proxy(PROXY_PRESETS[1].into()));
-        assert_eq!(auto.len(), 2 + PROXY_PRESETS.len());
+        assert_eq!(auto[1], ReleaseSource::Proxy(PROXY_PRESETS[1].into()));
+        assert_eq!(auto.len(), 1 + PROXY_PRESETS.len());
     }
 
     #[test]
@@ -1633,33 +1614,31 @@ mod tests {
     }
 
     #[test]
-    fn mirrored_manifests_and_installers_fall_back_to_the_same_upstream_version() {
+    fn manifests_and_installers_come_from_this_forks_releases() {
         let version = "1.2.3-beta.1";
         for arch in ["x64", "arm64"] {
-            let upstream = Url::parse(&format!(
+            let installer = Url::parse(&format!(
                 "{REPO}/releases/download/v{version}/Argus_{version}_{arch}-setup.exe"
             ))
             .unwrap();
-            let mirror = ReleaseSource::Official
-                .artifact_for(&upstream, version, arch)
-                .unwrap();
-            assert_eq!(mirror.host_str(), Some("dl.argustask.com"));
             assert_eq!(
                 ReleaseSource::GitHub
-                    .artifact_for(&mirror, version, arch)
+                    .artifact_for(&installer, version, arch)
                     .unwrap(),
-                upstream
+                installer
             );
             assert_eq!(
                 ReleaseSource::Proxy("https://example.org/".into())
-                    .artifact_for(&mirror, version, arch)
+                    .artifact_for(&installer, version, arch)
                     .unwrap()
                     .as_str(),
-                format!("https://example.org/{upstream}")
+                format!("https://example.org/{installer}")
             );
+            // A manifest naming another release's file is not followed through
+            // a proxy: every request must be for this release.
             assert!(
-                ReleaseSource::Official
-                    .artifact_for(&upstream, "1.2.2", arch)
+                ReleaseSource::Proxy("https://example.org/".into())
+                    .artifact_for(&installer, "1.2.2", arch)
                     .is_err()
             );
         }
@@ -1668,10 +1647,6 @@ mod tests {
             (UpdateChannel::Beta, "beta.json"),
         ] {
             assert_eq!(
-                ReleaseSource::Official.manifest(channel).unwrap().as_str(),
-                format!("{OFFICIAL_FEEDS}/{file}")
-            );
-            assert_eq!(
                 ReleaseSource::GitHub.manifest(channel).unwrap().as_str(),
                 format!("{REPO}/releases/latest/download/{file}")
             );
@@ -1679,27 +1654,22 @@ mod tests {
     }
 
     /// The direct route connects to GitHub alone. A manifest that names
-    /// another host (one a proxy answered with, say) fails on it, before any
-    /// request; proxies keep their own host.
+    /// another host fails on it, before any request; proxies keep their own
+    /// host and their own release.
     #[test]
     fn a_direct_download_goes_to_github_only() {
         let (version, arch) = ("1.2.3", "x64");
         let file = format!("Argus_{version}_{arch}-setup.exe");
-        let upstream = Url::parse(&format!("{REPO}/releases/download/v{version}/{file}")).unwrap();
-        let mirror = Url::parse(&format!("{OFFICIAL_DOWNLOADS}/v{version}/{file}")).unwrap();
-        for original in [&upstream, &mirror] {
-            assert_eq!(
-                ReleaseSource::GitHub
-                    .artifact_for(original, version, arch)
-                    .unwrap(),
-                upstream
-            );
-        }
+        let expected = Url::parse(&format!("{REPO}/releases/download/v{version}/{file}")).unwrap();
+        assert_eq!(
+            ReleaseSource::GitHub
+                .artifact_for(&expected, version, arch)
+                .unwrap(),
+            expected
+        );
         let foreign = [
             format!("https://downloads.example.net/v{version}/{file}"),
             format!("https://github.com.example.net/v{version}/{file}"),
-            // The mirror, but not this release's entry there.
-            format!("{OFFICIAL_DOWNLOADS}/v1.2.2/{file}"),
         ];
         for original in foreign.map(|url| Url::parse(&url).unwrap()) {
             assert!(
@@ -1709,14 +1679,10 @@ mod tests {
                 "{original}"
             );
             assert!(
-                ReleaseSource::Official
+                ReleaseSource::Proxy("https://example.org/".into())
                     .artifact_for(&original, version, arch)
                     .is_err()
             );
-            let proxied = ReleaseSource::Proxy("https://example.org/".into())
-                .artifact_for(&original, version, arch)
-                .unwrap();
-            assert_eq!(proxied.host_str(), Some("example.org"));
         }
     }
 

@@ -124,28 +124,16 @@ fn links_in(folder: &std::path::Path) -> Vec<std::path::PathBuf> {
 }
 
 /// A version an installer may meet: SemVer, or this fork's release as its
-/// upstream version plus the revision (`0.8.0.1`), which SemVer has no room for.
-fn release_version(value: &str) -> Option<(semver::Version, u64)> {
-    if let Ok(version) = semver::Version::parse(value) {
-        return Some((version, 0));
-    }
-    let (upstream, revision) = value.rsplit_once('.')?;
-    Some((semver::Version::parse(upstream).ok()?, revision.parse().ok()?))
-}
-
+/// upstream version plus the revision, which SemVer has no room for.
 fn compare_version(current: &str, installed: Option<&str>) -> i32 {
-    let Some((installed, installed_revision)) = installed.and_then(release_version) else {
+    let Some(installed) = installed.and_then(crate::version::release_version) else {
         return 1;
     };
-    let Some((current, current_revision)) = release_version(current) else {
+    let Some(current) = crate::version::release_version(current) else {
         return 1;
     };
-    match current.cmp_precedence(&installed) {
-        std::cmp::Ordering::Equal => match current_revision.cmp(&installed_revision) {
-            std::cmp::Ordering::Equal => 0,
-            std::cmp::Ordering::Greater => 1,
-            std::cmp::Ordering::Less => 2,
-        },
+    match current.order(&installed) {
+        std::cmp::Ordering::Equal => 0,
         std::cmp::Ordering::Greater => 1,
         std::cmp::Ordering::Less => 2,
     }

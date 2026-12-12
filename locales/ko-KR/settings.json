@@ -508,7 +508,7 @@
       "downloadedOf": "다운로드: {received} / {total} · 출처: {source}",
       "checked": "마지막 확인: {time}",
       "checkedFrom": "마지막 확인: {time} · 출처: {source}",
-      "source": "업데이트는 GitHub 릴리스 또는 Argus 공식 미러에서 제공됩니다. 설치하기 전에 설치 프로그램의 서명을 확인합니다."
+      "source": "업데이트는 GitHub Releases에서 가져오며, 설치 전에 설치 프로그램의 서명을 검사합니다."
     },
     "restart": "다시 시작하고 업데이트",
     "download": "다운로드",
@@ -531,13 +531,13 @@
     "route": {
       "label": "다운로드 경로",
       "desc": "GitHub 프록시는 제3자가 운영하며, 이 PC의 IP 주소와 다운로드한 파일을 확인할 수 있습니다. 설치 프로그램은 서명과 버전 검사를 통과해야 합니다.",
-      "auto": "자동(GitHub → 공식 미러 → 프록시)",
+      "auto": "자동(GitHub → 프록시)",
       "direct": "GitHub만 사용",
       "proxy": "GitHub 프록시만 사용"
     },
     "proxy": {
       "label": "GitHub 프록시",
-      "fallback": "GitHub와 공식 미러에 모두 연결할 수 없으면 이 프록시를 먼저 시도하고, 그다음 다른 기본 제공 프록시를 시도합니다.",
+      "fallback": "GitHub에 연결할 수 없으면 이 프록시와 나머지 내장 프록시를 차례로 시도합니다.",
       "only": "모든 업데이트 요청은 이 프록시를 거칩니다.",
       "custom": "사용자 지정…"
     },

@@ -113,13 +113,13 @@ pub async fn check(
         bytes.extend_from_slice(&chunk);
     }
     let raw: Value = serde_json::from_slice(&bytes).map_err(|_| Error::ReleaseNotFound)?;
-    let installed = semver::Version::parse(env!("CARGO_PKG_VERSION")).expect("package version");
+    let installed = crate::version::release_version(env!("ARGUS_VERSION")).expect("release version");
     parse_release(raw, keys, &installed, prereleases)
 }
 fn parse_release(
     raw: Value,
     keys: &TrustedKeys,
-    installed: &semver::Version,
+    installed: &crate::version::Release,
     prereleases: bool,
 ) -> Result<Option<Update>, Error> {
     let version = raw["version"]
@@ -127,14 +127,15 @@ fn parse_release(
         .ok_or(Error::ReleaseNotFound)?
         .trim_start_matches('v')
         .to_owned();
-    let remote = semver::Version::parse(&version).map_err(|_| Error::ReleaseNotFound)?;
+    // `0.8.0.1` for this fork's releases, `0.8.0` for the upstream ones.
+    let remote = crate::version::release_version(&version).ok_or(Error::ReleaseNotFound)?;
     // Whatever its version: a manifest sent for the wrong channel says
     // nothing about this one's releases, while nothing newer would end the
     // check here and withdraw a kept installer.
-    if !prereleases && !remote.pre.is_empty() {
+    if !prereleases && !remote.version.pre.is_empty() {
         return Err(Error::Prerelease);
     }
-    if remote <= *installed {
+    if !remote.order(installed).is_gt() {
         return Ok(None);
     }
     let platforms = raw.get("platforms").ok_or(Error::ReleaseNotFound)?;
@@ -251,8 +252,8 @@ mod tests {
     }
 
     /// This copy's version, as `check` reads it.
-    fn installed() -> semver::Version {
-        semver::Version::parse(env!("CARGO_PKG_VERSION")).unwrap()
+    fn installed() -> crate::version::Release {
+        crate::version::release_version(env!("ARGUS_VERSION")).expect("release version")
     }
 
     #[test]
@@ -277,7 +278,7 @@ mod tests {
     #[test]
     fn a_prerelease_fails_the_stable_channel_whatever_its_version() {
         let [platform, _] = crate::platform::update_targets();
-        let installed = semver::Version::parse("1.2.0-beta.2").unwrap();
+        let installed = crate::version::release_version("1.2.0-beta.2").expect("release version");
         let parse = |version: &str, prereleases: bool| {
             parse_release(
                 serde_json::json!({

@@ -529,7 +529,7 @@
       "downloadedOf": "{source} kaynağından {total} içinden {received} indirildi.",
       "checked": "Son denetim: {time}.",
       "checkedFrom": "Son denetim: {time}, {source} kaynağından.",
-      "source": "Güncellemeler GitHub Releases'ten veya resmi Argus yansısından gelir. Argus, yüklemeden önce yükleyici imzasını doğrular."
+      "source": "Güncellemeler GitHub Releases üzerinden alınır; yükleyicinin imzası kurulumdan önce denetlenir."
     },
     "restart": "Yeniden başlat ve güncelle",
     "download": "İndir",
@@ -552,13 +552,13 @@
     "route": {
       "label": "İndirme kaynağı",
       "desc": "GitHub proxy'leri üçüncü taraflarca işletilir ve bu bilgisayarın IP adresini ve indirdiği dosyaları görebilir. Yükleyiciler imza ve sürüm denetimlerinden geçmek zorundadır.",
-      "auto": "Otomatik (GitHub, resmi yansı, ardından proxy'ler)",
+      "auto": "Otomatik (GitHub, ardından proxy'ler)",
       "direct": "Yalnızca GitHub",
       "proxy": "Yalnızca GitHub proxy'si"
     },
     "proxy": {
       "label": "GitHub proxy'si",
-      "fallback": "GitHub ve resmi yansı kullanılamıyorsa Argus önce bu proxy'yi, ardından diğer yerleşik proxy'leri dener.",
+      "fallback": "GitHub'a ulaşılamazsa bu proxy ve diğer yerleşik proxy'ler sırayla denenir.",
       "only": "Tüm güncelleme istekleri bu proxy üzerinden geçer.",
       "custom": "Özel…"
     },

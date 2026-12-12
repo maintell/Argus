@@ -529,7 +529,7 @@
       "downloadedOf": "Downloaded {received} of {total} from {source}.",
       "checked": "Last checked: {time}.",
       "checkedFrom": "Last checked: {time}, from {source}.",
-      "source": "Updates come from GitHub Releases or the official Argus mirror. Argus verifies the installer signature before installation."
+      "source": "Updates come from GitHub Releases; the installer's signature is checked before it is installed."
     },
     "restart": "Restart and update",
     "download": "Download",
@@ -552,13 +552,13 @@
     "route": {
       "label": "Download source",
       "desc": "GitHub proxies are run by third parties and can see this PC's IP address and the files it downloads. Installers must pass signature and version checks.",
-      "auto": "Automatic (GitHub, official mirror, then proxies)",
+      "auto": "Automatic (GitHub, then proxies)",
       "direct": "GitHub only",
       "proxy": "GitHub proxy only"
     },
     "proxy": {
       "label": "GitHub proxy",
-      "fallback": "If GitHub and the official mirror are unavailable, Argus tries this proxy, then the other built-in proxies.",
+      "fallback": "When GitHub cannot be reached, this proxy and the other built-in proxies are tried in turn.",
       "only": "All update requests go through this proxy.",
       "custom": "Custom…"
     },

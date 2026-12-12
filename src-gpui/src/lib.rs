@@ -35,6 +35,7 @@ mod update_signature;
 mod update_state;
 mod update_transport;
 mod updater;
+mod version;
 mod window_motion;
 mod window_picker;
 mod window_state;
