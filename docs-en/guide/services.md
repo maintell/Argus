@@ -13,6 +13,10 @@ The **Start**, **Stop**, and **Restart** buttons for the selected service are lo
 <img src="../../docs/images/guide/services-en-light.png" alt="Services page: lists each service's display name, service name, PID, status, startup type, and description, with Start, Stop, and Restart buttons on the right of the page bar and a footer showing 12 running out of 15 services">
 </picture>
 
+### Stopping and Restarting
+
+Windows does not let a service stop while other running services depend on it. Before stopping or restarting such a service, Argus lists the services that depend on it, directly or indirectly, and stops them once you confirm. A restart starts them again after the service itself runs; a stop alone leaves them stopped. A dependent service that does not start again shows as stopped in the list.
+
 ### Changing Startup Type
 
 The Services page lets you change a service's **Startup type** (**Automatic**, **Automatic (Delayed Start)**, **Manual**, or **Disabled**). When Windows denies changing the startup type of a packaged app service, you can confirm writing the change directly to the registry, except for services protected by Windows launch protection. Services requiring a reboot are labeled in the list.
