@@ -4,6 +4,14 @@
 
 Cambios visibles para el usuario en cada versión de Argus. La numeración sigue el [versionado semántico](https://semver.org/lang/es/). Este archivo es una traducción del [registro de cambios en chino simplificado](zh-CN.md), con correspondencia entrada por entrada.
 
+## [0.8.0.3](https://github.com/maintell/Argus/compare/v0.8.0.2...v0.8.0.3) - 2026-12-16
+
+v0.8.0.3 corrige detener y reiniciar servicios en la página de servicios: si otros servicios en ejecución dependen de uno, se enumeran y se tratan junto con él en lugar de fallar.
+
+### Nuevas funciones
+
+- **Servicios dependientes**: Al detener o reiniciar un servicio del que dependen otros servicios en ejecución, se enumeran primero. Al confirmar se detienen, y al reiniciar vuelven a iniciarse cuando el servicio está en marcha; al detener solo, permanecen detenidos. ([42d8172](https://github.com/maintell/Argus/commit/42d8172e9d470b6d900cc635d50541c22c59c76c))
+
 ## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 La versión v0.8.0.2 traslada las actualizaciones desde la aplicación a este repositorio. La búsqueda y la descarga solo toman las versiones publicadas en este repositorio y ya no acceden a los espejos del proyecto original; los instaladores y el contenido de la actualización se firman con la clave de este repositorio, y el manifiesto de actualización se publica junto con la versión.

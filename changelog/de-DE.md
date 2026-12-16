@@ -4,6 +4,14 @@
 
 Für Benutzer sichtbare Änderungen der einzelnen Argus-Versionen. Die Versionsnummern folgen der [semantischen Versionierung](https://semver.org/lang/de/). Diese Datei ist eine Übersetzung des [vereinfachten chinesischen Änderungsprotokolls](zh-CN.md) und entspricht ihm Eintrag für Eintrag.
 
+## [0.8.0.3](https://github.com/maintell/Argus/compare/v0.8.0.2...v0.8.0.3) - 2026-12-16
+
+v0.8.0.3 verbessert das Beenden und Neustarten von Diensten auf der Dienstseite: Hängen laufende Dienste von einem Dienst ab, werden sie aufgelistet und mitbehandelt, statt dass der Vorgang scheitert.
+
+### Neue Funktionen
+
+- **Abhängige Dienste**: Beim Beenden oder Neustarten eines Dienstes, von dem andere laufende Dienste abhängen, werden diese zuerst aufgelistet. Nach dem Bestätigen werden sie beendet; beim Neustart starten sie wieder, sobald der Dienst läuft, beim reinen Beenden bleiben sie beendet. ([42d8172](https://github.com/maintell/Argus/commit/42d8172e9d470b6d900cc635d50541c22c59c76c))
+
 ## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 Version v0.8.0.2 stellt die Aktualisierung in der App auf dieses Repository um. Suche und Download beziehen nur noch die Releases dieses Repositorys und greifen nicht mehr auf den Upstream-Mirror zurück. Installationspaket und Versionshinweise werden mit dem eigenen Schlüssel dieses Repositorys signiert; das Manifest wird mit der Veröffentlichung ausgeliefert.

@@ -4,6 +4,14 @@
 
 Her Argus sürümündeki kullanıcının görebileceği değişiklikler. Sürümler [Anlamsal Sürümleme](https://semver.org/) kurallarına uyar. Bu dosya, [Basitleştirilmiş Çince değişiklik günlüğünden](zh-CN.md) madde madde çevrilmiştir.
 
+## [0.8.0.3](https://github.com/maintell/Argus/compare/v0.8.0.2...v0.8.0.3) - 2026-12-16
+
+v0.8.0.3, hizmetler sayfasında durdurma ve yeniden başlatmayı düzeltir: başka çalışan hizmetler bir hizmete bağlıysa, işlem başarısız olmak yerine bunlar listelenir ve birlikte işlenir.
+
+### Yeni özellikler
+
+- **Bağımlı hizmetler**: Başka çalışan hizmetlerin bağlı olduğu bir hizmet durdurulurken veya yeniden başlatılırken önce bunlar listelenir. Onaylandığında durdurulurlar; yeniden başlatmada hizmet çalıştıktan sonra tekrar başlatılırlar, yalnızca durdurmada durmuş kalırlar. ([42d8172](https://github.com/maintell/Argus/commit/42d8172e9d470b6d900cc635d50541c22c59c76c))
+
 ## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 v0.8.0.2, uygulama içi güncellemeleri bu depoya taşır. Denetim ve indirme yalnızca bu deponun GitHub Release sayfasından yapılır ve üst kaynağın aynasına artık başvurulmaz; yükleyiciler ile sürüm notları bu deponun kendi anahtarıyla imzalanır, güncelleme manifest dosyası her yayınla birlikte sunulur.

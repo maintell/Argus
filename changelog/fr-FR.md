@@ -4,6 +4,14 @@
 
 Modifications visibles par les utilisateurs dans chaque version d’Argus. Les numéros de version suivent la [gestion sémantique de version](https://semver.org/lang/fr/). Ce fichier est traduit du [journal des modifications en chinois simplifié](zh-CN.md), auquel il correspond entrée par entrée.
 
+## [0.8.0.3](https://github.com/maintell/Argus/compare/v0.8.0.2...v0.8.0.3) - 2026-12-16
+
+v0.8.0.3 corrige l’arrêt et le redémarrage des services depuis la page des services : lorsque d’autres services en cours d’exécution en dépendent, ils sont listés et traités avec lui au lieu d’échouer.
+
+### Nouvelles fonctionnalités
+
+- **Services dépendants** : Arrêter ou redémarrer un service dont dépendent d’autres services en cours d’exécution les liste d’abord. Après confirmation, ils sont arrêtés ; lors d’un redémarrage, ils redémarrent une fois le service lancé, et lors d’un simple arrêt, ils restent arrêtés. ([42d8172](https://github.com/maintell/Argus/commit/42d8172e9d470b6d900cc635d50541c22c59c76c))
+
 ## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 La version v0.8.0.2 fait passer la mise à jour intégrée sur le dépôt de ce fork. La vérification et le téléchargement ne prennent plus que les Release de ce dépôt et n’utilisent plus le miroir de l’amont ; les programmes d’installation et les notes de version sont signés avec la clé de ce dépôt, et le manifeste des mises à jour est fourni avec chaque publication.

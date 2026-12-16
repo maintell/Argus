@@ -4,6 +4,14 @@
 
 Argus 各版本的用户可见变更。版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)；本文件由 `pnpm release` 根据 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/v1.0.0/) 提交信息生成，发布说明取自对应条目，其他语言的版本由本文件逐条翻译而来。
 
+## [0.8.0.3](https://github.com/maintell/Argus/compare/v0.8.0.2...v0.8.0.3) - 2026-12-16
+
+v0.8.0.3 修正服务页的停止与重新启动：仍有正在运行的依赖服务时，先列出这些服务一并处理，不再直接失败。
+
+### 新功能
+
+- **依赖服务**：停止或重新启动仍有正在运行的依赖服务的服务时，先列出这些依赖服务；确认后先停止它们，重新启动时再一并启动，仅停止时保持停止。 ([42d8172](https://github.com/maintell/Argus/commit/42d8172e9d470b6d900cc635d50541c22c59c76c))
+
 ## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 v0.8.0.2 把应用内更新改到本仓库。检查与下载只取本仓库的 Release，不再访问上游的镜像；安装包与更新内容用本仓库自己的密钥签名，更新清单随发布一起提供。

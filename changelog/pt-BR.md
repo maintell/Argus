@@ -4,6 +4,14 @@
 
 Alterações visíveis para o usuário em cada versão do Argus. As versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Este arquivo é traduzido do [registro de alterações em chinês simplificado](zh-CN.md), entrada por entrada.
 
+## [0.8.0.3](https://github.com/maintell/Argus/compare/v0.8.0.2...v0.8.0.3) - 2026-12-16
+
+v0.8.0.3 corrige parar e reiniciar serviços na página de serviços: quando outros serviços em execução dependem de um, eles são listados e tratados junto com ele, em vez de a ação falhar.
+
+### Novos recursos
+
+- **Serviços dependentes**: Parar ou reiniciar um serviço do qual outros serviços em execução dependem lista esses serviços primeiro. Ao confirmar, eles são parados; ao reiniciar, voltam a iniciar quando o serviço está em execução, e ao apenas parar, permanecem parados. ([42d8172](https://github.com/maintell/Argus/commit/42d8172e9d470b6d900cc635d50541c22c59c76c))
+
 ## [0.8.0.2](https://github.com/maintell/Argus/compare/v0.8.0.1...v0.8.0.2) - 2026-12-12
 
 A v0.8.0.2 move as atualizações no aplicativo para este repositório. A verificação e o download usam apenas os Releases deste repositório, sem acessar o espelho do upstream; os instaladores e o conteúdo da atualização são assinados com a chave deste repositório, e o manifesto de atualização acompanha o lançamento.
