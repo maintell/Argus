@@ -87,5 +87,10 @@
     "refused": "Argus doesn't allow this operation on the service.",
     "serviceOutdated": "Access denied. The privileged service version is incompatible; update the service and try again.",
     "accessDeniedPrivileged": "Windows denied the operation. Windows or security software may protect this service."
+  },
+  "dependents": {
+    "title": "Running services depend on {name}",
+    "bodyRestart": "These running services depend on {name}: {names}.\n\nThey stop first, then {name} restarts and they start again.",
+    "bodyStop": "These running services depend on {name}: {names}.\n\nThey stop first, then {name}; they stay stopped."
   }
 }

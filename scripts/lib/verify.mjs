@@ -71,8 +71,8 @@ export const STEP_RULES = [
   [/^src-gpui\/src\/frontend\/dialogs\/file_lock\.rs$/, ["file-lock-layout"]],
   [/^src-gpui\/src\/frontend\/dialogs\/run_task\.rs$|^crates\/argus-app\/src\/tasks[/.]/, ["run-task"]],
   [/^src-gpui\/src\/frontend\/dialogs\/process_actions\.rs$/, ["process-suspend", "criticality-unknown", "process-dump"]],
-  [/^src-gpui\/src\/frontend\/dialogs\/service_actions\.rs$/, ["delete-entries"]],
-  [/^src-gpui\/src\/frontend\/dialogs(\.rs$|\/(frame|scrim|toasts|outcomes|presence)\.rs$)/, ["localization"]],
+  [/^src-gpui\/src\/frontend\/dialogs\/service_actions\.rs$|^locales\/[^/]+\/services\.json$/, ["delete-entries", "service-dependents"]],
+  [/^src-gpui\/src\/frontend\/dialogs(\.rs$|\/(frame|scrim|toasts|outcomes|presence)\.rs$)/, ["localization", "service-dependents"]],
   [/^src-gpui\/src\/frontend\/leaks\.rs$/, ["leak-alerts"]],
   [/^src-gpui\/src\/frontend\/star\.rs$/, ["star-reminder"]],
   [/^src-gpui\/src\/frontend\/(portable\.rs$|welcome(\.rs$|\/onboarding\.rs$))/, ["portable-notice", "onboarding-steps"]],
@@ -88,7 +88,8 @@ export const STEP_RULES = [
   [/^src-gpui\/src\/window_picker\.rs$/, ["window-picker"]],
   [/^src-gpui\/src\/(window_state|platform\/)/, ["window-maximized-restore", "window-restore"]],
   [/^src-gpui\/src\/frontend\/(backend|command_backend)\.rs$/, ["localization", "process-order-held", "nav-icons"]],
-  [/^src-gpui\/src\/frontend\/backend\.rs$/, ["empty-list-navigation"]],
+  // An action opened from the page bar's buttons, as the service actions are.
+  [/^src-gpui\/src\/frontend\/backend\.rs$/, ["empty-list-navigation", "service-dependents"]],
   [/^src-gpui\/src\/frontend\/(pages|layout)\.rs$|^src-gpui\/src\/frontend\/tables\/filters\.rs$/, ["reveal-filtered-service"]],
   // The startup page's failure notices: the reason chosen in the backend and
   // its wording.

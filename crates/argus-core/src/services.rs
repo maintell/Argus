@@ -100,15 +100,26 @@ pub enum ServiceAction {
     Restart,
 }
 
+/// A service that depends on another one, as the Service Control Manager
+/// lists it: Windows refuses to stop a service while this one runs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServiceDependent {
+    /// Key name, e.g. `UmRdpService`.
+    pub name: String,
+    pub display_name: String,
+}
+
 #[cfg(windows)]
 mod native {
-    use std::collections::HashMap;
+    use std::collections::{HashMap, HashSet};
     use std::sync::{Arc, LazyLock, Mutex, Weak};
     use std::time::{Duration, Instant};
 
     use windows::Win32::Foundation::{
-        ERROR_FILE_NOT_FOUND, ERROR_SERVICE_DOES_NOT_EXIST, ERROR_SERVICE_MARKED_FOR_DELETE,
-        ERROR_SUCCESS,
+        ERROR_DEPENDENT_SERVICES_RUNNING, ERROR_FILE_NOT_FOUND, ERROR_SERVICE_ALREADY_RUNNING,
+        ERROR_SERVICE_DEPENDENCY_FAIL, ERROR_SERVICE_DOES_NOT_EXIST,
+        ERROR_SERVICE_MARKED_FOR_DELETE, ERROR_SERVICE_REQUEST_TIMEOUT, ERROR_SUCCESS,
     };
     use windows::Win32::Storage::FileSystem::{CommitTransaction, CreateTransaction};
     use windows::Win32::System::Registry::{
@@ -118,21 +129,23 @@ mod native {
     };
     use windows::Win32::System::Services::{
         ChangeServiceConfig2W, ChangeServiceConfigW, CloseServiceHandle, ControlService,
-        DeleteService, ENUM_SERVICE_STATUS_PROCESSW, ENUM_SERVICE_TYPE, EnumServicesStatusExW,
-        OpenSCManagerW, OpenServiceW, QUERY_SERVICE_CONFIGW, QueryServiceConfig2W,
-        QueryServiceConfigW, QueryServiceStatusEx, SC_ENUM_PROCESS_INFO, SC_HANDLE,
-        SC_MANAGER_CONNECT, SC_MANAGER_ENUMERATE_SERVICE, SC_STATUS_PROCESS_INFO,
-        SERVICE_CHANGE_CONFIG, SERVICE_CONFIG_DELAYED_AUTO_START_INFO, SERVICE_CONFIG_DESCRIPTION,
+        DeleteService, ENUM_SERVICE_STATUSW, ENUM_SERVICE_STATUS_PROCESSW, ENUM_SERVICE_TYPE,
+        EnumDependentServicesW, EnumServicesStatusExW, OpenSCManagerW, OpenServiceW,
+        QUERY_SERVICE_CONFIGW, QueryServiceConfig2W, QueryServiceConfigW, QueryServiceStatusEx,
+        SC_ENUM_PROCESS_INFO, SC_HANDLE, SC_MANAGER_CONNECT, SC_MANAGER_ENUMERATE_SERVICE,
+        SC_STATUS_PROCESS_INFO, SERVICE_ACTIVE, SERVICE_CHANGE_CONFIG,
+        SERVICE_CONFIG_DELAYED_AUTO_START_INFO, SERVICE_CONFIG_DESCRIPTION,
         SERVICE_CONFIG_LAUNCH_PROTECTED, SERVICE_CONTROL_STOP, SERVICE_DELAYED_AUTO_START_INFO,
-        SERVICE_DESCRIPTIONW, SERVICE_ERROR, SERVICE_LAUNCH_PROTECTED_INFO,
-        SERVICE_LAUNCH_PROTECTED_NONE, SERVICE_NO_CHANGE, SERVICE_QUERY_CONFIG,
-        SERVICE_QUERY_STATUS, SERVICE_START, SERVICE_START_TYPE, SERVICE_STATE_ALL, SERVICE_STATUS,
-        SERVICE_STATUS_PROCESS, SERVICE_STOP, SERVICE_WIN32, StartServiceW,
+        SERVICE_DESCRIPTIONW, SERVICE_ENUMERATE_DEPENDENTS, SERVICE_ERROR,
+        SERVICE_LAUNCH_PROTECTED_INFO, SERVICE_LAUNCH_PROTECTED_NONE, SERVICE_NO_CHANGE,
+        SERVICE_QUERY_CONFIG, SERVICE_QUERY_STATUS, SERVICE_START, SERVICE_START_TYPE,
+        SERVICE_STATE_ALL, SERVICE_STATUS, SERVICE_STATUS_PROCESS, SERVICE_STOP, SERVICE_WIN32,
+        StartServiceW,
     };
     use windows::Win32::System::SystemServices::SERVICE_PKG_SERVICE;
     use windows::core::{PCWSTR, PWSTR};
 
-    use super::{ServiceAction, ServiceInfo, StartType};
+    use super::{ServiceAction, ServiceDependent, ServiceInfo, StartType};
     use crate::actions::ActionError;
     use crate::util::{AlignedBuf, OwnedHandle, from_wide, wide};
     pub(super) use windows::Win32::System::Registry::KEY_READ;
@@ -367,12 +380,18 @@ mod native {
             let scm = open_scm()?;
             match action {
                 ServiceAction::Start => start(&scm, name),
-                ServiceAction::Stop => stop(&scm, name, false),
-                ServiceAction::Restart => {
-                    stop(&scm, name, true)?;
-                    start(&scm, name)
-                }
+                ServiceAction::Stop => stop_with_dependents(&scm, name, false),
+                ServiceAction::Restart => restart_with_dependents(&scm, name),
             }
+        }
+
+        /// The services that depend on `name`, directly or through others,
+        /// that are not stopped: deepest first, the order in which they can be
+        /// stopped. The Service Control Manager refuses to stop a service
+        /// while these run (`ERROR_DEPENDENT_SERVICES_RUNNING`).
+        pub fn dependents(&self, name: &str) -> Result<Vec<ServiceDependent>, ActionError> {
+            let scm = open_scm()?;
+            dependents(&scm, name)
         }
 
         pub fn set_start_type(&self, name: &str, start: StartType) -> Result<(), ActionError> {
@@ -635,6 +654,159 @@ mod native {
         Err(ActionError::ServiceStopTimeout)
     }
 
+    /// Whether `error` is the manager's failure with the Win32 code `code`.
+    fn is_code(error: &ActionError, code: windows::Win32::Foundation::WIN32_ERROR) -> bool {
+        matches!(error, ActionError::Os { code: got } if *got == code.to_hresult().0 as u32)
+    }
+
+    /// Stops `name`, and first the running services that depend on it: the
+    /// manager refuses to stop a service others depend on
+    /// (`ERROR_DEPENDENT_SERVICES_RUNNING`), and these are what keeps it
+    /// running. They stay stopped, as they do in Windows' own Services.
+    fn stop_with_dependents(scm: &Handle, name: &str, wait: bool) -> Result<(), ActionError> {
+        match stop(scm, name, wait) {
+            Err(error) if is_code(&error, ERROR_DEPENDENT_SERVICES_RUNNING) => {
+                // A list that cannot be read leaves the manager's own word for
+                // why stopping failed.
+                let Ok(dependents) = dependents(scm, name) else {
+                    return Err(error);
+                };
+                for dependent in dependents {
+                    stop(scm, &dependent.name, true)?;
+                }
+                stop(scm, name, wait)
+            }
+            result => result,
+        }
+    }
+
+    /// Restarts `name`, with the running services that depend on it stopped
+    /// first and started again once it runs. One that does not start again
+    /// stays stopped: the service asked for did restart.
+    fn restart_with_dependents(scm: &Handle, name: &str) -> Result<(), ActionError> {
+        match stop(scm, name, true) {
+            Ok(()) => start(scm, name),
+            Err(error) if is_code(&error, ERROR_DEPENDENT_SERVICES_RUNNING) => {
+                let Ok(dependents) = dependents(scm, name) else {
+                    return Err(error);
+                };
+                for dependent in &dependents {
+                    stop(scm, &dependent.name, true)?;
+                }
+                stop(scm, name, true)?;
+                start(scm, name)?;
+                // Collected deepest first, so the ones nearest the service go
+                // back first.
+                for dependent in dependents.iter().rev() {
+                    if start_settled(scm, &dependent.name).is_err() {
+                        log::warn!(
+                            "dependent service did not start again after its service restarted"
+                        );
+                    }
+                }
+                Ok(())
+            }
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Starts `name`, waiting out the moment the manager needs for the
+    /// service it depends on to be up: a dependency that failed or a start
+    /// that timed out is tried again for a few seconds.
+    fn start_settled(scm: &Handle, name: &str) -> Result<(), ActionError> {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            match start(scm, name) {
+                Ok(()) => return Ok(()),
+                // Another caller or a trigger started it first.
+                Err(error) if is_code(&error, ERROR_SERVICE_ALREADY_RUNNING) => return Ok(()),
+                Err(error)
+                    if Instant::now() < deadline
+                        && (is_code(&error, ERROR_SERVICE_DEPENDENCY_FAIL)
+                            || is_code(&error, ERROR_SERVICE_REQUEST_TIMEOUT)) =>
+                {
+                    std::thread::sleep(Duration::from_millis(200));
+                }
+                Err(error) => return Err(error),
+            }
+        }
+    }
+
+    /// The services that depend on `name`, directly or through others, and are
+    /// not stopped: deepest first, the order in which they can be stopped.
+    fn dependents(scm: &Handle, name: &str) -> Result<Vec<ServiceDependent>, ActionError> {
+        dependents_ordered(&|service| direct_dependents(scm, service), name)
+    }
+
+    /// The dependents of `name` as `direct` lists them, deepest first: what
+    /// depends on a service stops before it does, and one that two others
+    /// depend on is listed once.
+    pub(super) fn dependents_ordered(
+        direct: &dyn Fn(&str) -> Result<Vec<ServiceDependent>, ActionError>,
+        name: &str,
+    ) -> Result<Vec<ServiceDependent>, ActionError> {
+        fn walk(
+            direct: &dyn Fn(&str) -> Result<Vec<ServiceDependent>, ActionError>,
+            name: &str,
+            seen: &mut HashSet<String>,
+            out: &mut Vec<ServiceDependent>,
+        ) -> Result<(), ActionError> {
+            for dependent in direct(name)? {
+                // A service that names itself among its dependents, or a
+                // cycle the manager let through, stops here.
+                if !seen.insert(dependent.name.clone()) {
+                    continue;
+                }
+                walk(direct, &dependent.name, seen, out)?;
+                out.push(dependent);
+            }
+            Ok(())
+        }
+        let mut out = Vec::new();
+        walk(direct, name, &mut HashSet::new(), &mut out)?;
+        Ok(out)
+    }
+
+    /// The services that name `name` among their dependencies and are not
+    /// stopped.
+    fn direct_dependents(scm: &Handle, name: &str) -> Result<Vec<ServiceDependent>, ActionError> {
+        let svc = open_service(scm, name, SERVICE_ENUMERATE_DEPENDENTS)?;
+        // Without a buffer the manager says how much the list needs; that no
+        // service depends on this one is no error.
+        let (mut needed, mut count) = (0u32, 0u32);
+        let _ = unsafe {
+            EnumDependentServicesW(svc.0, SERVICE_ACTIVE, None, 0, &mut needed, &mut count)
+        };
+        if needed == 0 {
+            return Ok(Vec::new());
+        }
+        let mut buf = AlignedBuf::with_capacity(needed as usize);
+        unsafe {
+            EnumDependentServicesW(
+                svc.0,
+                SERVICE_ACTIVE,
+                Some(buf.as_mut_ptr().cast::<ENUM_SERVICE_STATUSW>()),
+                buf.len() as u32,
+                &mut needed,
+                &mut count,
+            )
+        }?;
+        let entries = unsafe {
+            std::slice::from_raw_parts(buf.as_ptr() as *const ENUM_SERVICE_STATUSW, count as usize)
+        };
+        Ok(entries
+            .iter()
+            .filter_map(|entry| {
+                let name = unsafe { pwstr(entry.lpServiceName) }?;
+                let display = unsafe { pwstr(entry.lpDisplayName) }.unwrap_or_else(|| name.clone());
+                Some(ServiceDependent {
+                    name,
+                    display_name: display,
+                })
+            })
+            .collect())
+    }
+
     fn basic_config(svc: &Handle) -> windows::core::Result<AlignedBuf> {
         // QueryServiceConfigW documents an 8 KiB maximum including its strings.
         let mut buf = AlignedBuf::with_capacity(8192);
@@ -794,6 +966,10 @@ impl ServiceCatalog {
         Self
     }
     pub fn invalidate(&self, _name: &str) {}
+    /// No service manager to ask for the services that depend on one.
+    pub fn dependents(&self, _name: &str) -> Result<Vec<ServiceDependent>, crate::actions::ActionError> {
+        Err(crate::actions::ActionError::UnsupportedPlatform)
+    }
 }
 #[cfg(not(windows))]
 pub fn sweep_caches() {}
@@ -824,6 +1000,65 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |time| time.subsec_nanos());
         format!("{prefix}{}x{nanos}", std::process::id())
+    }
+
+    /// A chain and a diamond: the services deepest first, each once.
+    #[test]
+    fn dependents_come_deepest_first_and_once() {
+        use super::native::dependents_ordered;
+        use super::ServiceDependent;
+        let employee = |name: &str| ServiceDependent {
+            name: name.to_owned(),
+            display_name: name.to_owned(),
+        };
+        // `top` ← `middle` ← `leaf`, and `middle` ← `other`, which the second
+        // chain would list again.
+        let graph = |service: &str| -> Result<Vec<ServiceDependent>, ActionError> {
+            Ok(match service {
+                "top" => vec![employee("middle")],
+                "middle" => vec![employee("leaf"), employee("other")],
+                "other" => vec![employee("leaf")],
+                _ => Vec::new(),
+            })
+        };
+        let listed = dependents_ordered(&graph, "top").unwrap();
+        let names = listed.iter().map(|d| d.name.as_str()).collect::<Vec<_>>();
+        assert_eq!(names, ["leaf", "other", "middle"]);
+        // A service that depends on itself is listed once and ends the walk.
+        let cyclic = |_service: &str| -> Result<Vec<ServiceDependent>, ActionError> {
+            Ok(vec![employee("loop")])
+        };
+        let names = dependents_ordered(&cyclic, "loop")
+            .unwrap()
+            .iter()
+            .map(|d| d.name.clone())
+            .collect::<Vec<_>>();
+        assert_eq!(names, ["loop"]);
+        assert!(
+            dependents_ordered(&|_| Ok(Vec::new()), "top")
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    /// The manager answers which running services depend on one; a service
+    /// nothing depends on has none.
+    #[test]
+    fn the_service_manager_lists_running_dependents() {
+        let catalog = ServiceCatalog::default();
+        // Every Windows has these; what depends on them varies.
+        for name in ["RpcSs", "TermService"] {
+            let dependents = catalog.dependents(name).expect("the manager answers");
+            for dependent in dependents {
+                assert!(!dependent.name.is_empty(), "{name}");
+                assert!(!dependent.display_name.is_empty(), "{name}");
+            }
+        }
+        let name = unique("ArgusMissing");
+        assert!(matches!(
+            catalog.dependents(&name),
+            Err(ActionError::NotFound)
+        ));
     }
 
     #[test]

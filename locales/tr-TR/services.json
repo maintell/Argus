@@ -87,5 +87,10 @@
     "refused": "Argus, hizmet üzerinde bu işleme izin vermiyor.",
     "serviceOutdated": "Erişim reddedildi. Ayrıcalıklı hizmet sürümü uyumsuz; hizmeti güncelleyip tekrar deneyin.",
     "accessDeniedPrivileged": "Windows işlemi reddetti. Bu hizmet Windows veya güvenlik yazılımı tarafından korunuyor olabilir."
+  },
+  "dependents": {
+    "title": "{name} hizmetine bağlı hizmetler çalışıyor",
+    "bodyRestart": "Şu çalışan hizmetler {name} hizmetine bağlıdır: {names}.\n\nÖnce bunlar durdurulur, {name} yeniden başlatılır ve bunlar yeniden başlatılır.",
+    "bodyStop": "Şu çalışan hizmetler {name} hizmetine bağlıdır: {names}.\n\nÖnce bunlar durdurulur, ardından {name} durdurulur; bunlar durmuş kalır."
   }
 }

@@ -316,6 +316,37 @@ impl Desktop {
                     Some((label("common.delete"), true)),
                 )
             }
+            // Stopping or restarting a service that running services depend
+            // on: Windows stops them first, and says which they are.
+            "serviceDependents" => {
+                let title = text(&args, "title");
+                let service = if title.is_empty() { name.as_str() } else { title };
+                let restart = text(&args, "action") != "stop";
+                let listed = crate::frontend::picks::named(
+                    values(&args["dependents"])
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>()
+                        .into_iter(),
+                );
+                let service = &service as &dyn std::fmt::Display;
+                let listed = &listed as &dyn std::fmt::Display;
+                (
+                    argus_core::i18n::format("services.dependents.title", &[("name", service)]),
+                    argus_core::i18n::format(
+                        if restart {
+                            "services.dependents.bodyRestart"
+                        } else {
+                            "services.dependents.bodyStop"
+                        },
+                        &[("name", service), ("names", listed)],
+                    ),
+                    Some((
+                        label(if restart { "common.restart" } else { "common.stop" }),
+                        false,
+                    )),
+                )
+            }
             "deleteStartup" => {
                 let location = text(&args, "location");
                 let place = label(&format!("startup.location.{location}"));
@@ -755,6 +786,29 @@ impl Desktop {
                 window,
                 cx,
             ),
+            // The services that keep this one running go first; Windows'
+            // manager refuses to stop a service while they run.
+            ModalKind::ServiceDependents => {
+                let name = text(args, "name").to_owned();
+                let action = serde_json::from_value(args["action"].clone())
+                    .unwrap_or(argus_core::services::ServiceAction::Restart);
+                self.request(
+                    crate::app_command::AppCommand::ControlService {
+                        name: name.clone(),
+                        action,
+                    },
+                    None,
+                    crate::app_command::RequestMeta {
+                        target_name: Some(name),
+                        display: (!text(args, "title").is_empty())
+                            .then(|| text(args, "title").to_owned()),
+                        service_action: Some(action),
+                        ..Default::default()
+                    },
+                    window,
+                    cx,
+                )
+            }
             ModalKind::DeleteStartup => self.request(
                 crate::app_command::AppCommand::DeleteStartupItem {
                     id: text(args, "id").to_owned(),

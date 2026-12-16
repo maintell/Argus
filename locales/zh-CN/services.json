@@ -87,5 +87,10 @@
     "refused": "Argus 不允许对该服务执行此操作。",
     "serviceOutdated": "访问被拒绝。特权服务版本不兼容，请更新服务后重试。",
     "accessDeniedPrivileged": "Windows 拒绝了此操作。该服务可能受系统或安全软件保护。"
+  },
+  "dependents": {
+    "title": "服务 {name} 有正在运行的依赖服务",
+    "bodyRestart": "以下正在运行的服务依赖 {name}：{names}。\n\n确认后，先停止这些服务，重新启动 {name}，再将这些服务启动回来。",
+    "bodyStop": "以下正在运行的服务依赖 {name}：{names}。\n\n确认后，先停止这些服务，再停止 {name}；这些服务保持停止。"
   }
 }

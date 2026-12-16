@@ -1425,6 +1425,11 @@ impl Desktop {
                     window,
                     cx,
                 ),
+                UiCommand::ControlService {
+                    name,
+                    action,
+                    display,
+                } => self.control_service(name, action, display, window, cx),
                 other => {
                     let (cmd, meta) = other.into_request();
                     self.request(cmd, None, meta, window, cx);

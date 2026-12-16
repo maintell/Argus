@@ -87,5 +87,10 @@
     "refused": "Argus no permite esta operación en el servicio.",
     "serviceOutdated": "Acceso denegado. La versión del servicio privilegiado no es compatible; actualice el servicio e inténtelo de nuevo.",
     "accessDeniedPrivileged": "Windows ha rechazado la operación. Es posible que Windows o un programa de seguridad protejan este servicio."
+  },
+  "dependents": {
+    "title": "Hay servicios en ejecución que dependen de {name}",
+    "bodyRestart": "Estos servicios en ejecución dependen de {name}: {names}.\n\nSe detendrán primero; después se reiniciará {name} y volverán a iniciarse.",
+    "bodyStop": "Estos servicios en ejecución dependen de {name}: {names}.\n\nSe detendrán primero y después se detendrá {name}; permanecerán detenidos."
   }
 }

@@ -1,7 +1,7 @@
 use argus_app::commands as app_commands;
 use argus_core::connections::Connection;
 use argus_core::filelock::LockReport;
-use argus_core::services::{ServiceAction, ServiceInfo, StartType};
+use argus_core::services::{ServiceAction, ServiceDependent, ServiceInfo, StartType};
 use argus_core::startup::StartupItem;
 
 use super::{HostShellPort, ServicePrivilegeRouter};
@@ -26,6 +26,13 @@ pub fn control_service(
         action,
     )
     .map_err(Into::into)
+}
+
+/// The services that depend on `name` and are not stopped, deepest first; none
+/// when they cannot be read, which leaves the operation to fail with Windows'
+/// own word for it.
+pub fn service_dependents(state: &AppState, name: &str) -> Vec<ServiceDependent> {
+    app_commands::service_dependents(&state.services, name).unwrap_or_default()
 }
 
 pub fn set_service_start_type(

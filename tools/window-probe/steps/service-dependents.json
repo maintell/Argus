@@ -1,0 +1,15 @@
+{
+  "about": "核对服务页停止与重新启动时对依赖服务的处理：没有正在运行的依赖服务时直接发出 control_service；有依赖服务时先弹出确认框，列出它们与随之发生的事，确认后发出同一请求，取消则不发出。",
+  "window": [1200, 800],
+  "steps": [
+    {"control": {"page": "services", "motion": "off", "pointerOutside": true, "data": {"services": [
+      {"name": "VendorUpdate", "displayName": "Vendor Update Service", "description": "Keeps Vendor apps up to date.", "state": "running", "startType": "manual", "pid": 2400, "path": "\"C:\\Program Files\\Vendor\\update.exe\" /service", "account": "LocalSystem", "canStop": true, "shared": false}
+    ]}}, "wait": 400},
+    {"control": {"selectRow": 0}, "wait": 300, "inspect": "layout", "label": "service-selected", "expect": {"dialog": null}},
+    {"control": {"clickAnchor": "svc-restart"}, "wait": 400, "inspect": "layout", "label": "restart-without-dependents", "expect": {"dialog": null, "skippedRequest.command": "control_service", "skippedRequest.args.name": "VendorUpdate", "skippedRequest.args.action": "restart"}},
+    {"control": {"dialog": "serviceDependents", "args": {"name": "TermService", "title": "Remote Desktop Services", "action": "restart", "dependents": ["Remote Desktop Services UserMode Port Redirector"]}}, "wait": 600, "inspect": "layout", "label": "restart-dependents-dialog", "expect": {"dialog.kind": "serviceDependents", "dialog.title": "服务 Remote Desktop Services 有正在运行的依赖服务"}, "capture": "service-dependents-restart"},
+    {"control": {"keys": ["enter"]}, "wait": 300, "inspect": "layout", "label": "restart-confirmed", "expect": {"dialog": null, "skippedRequest.command": "control_service", "skippedRequest.args.name": "TermService", "skippedRequest.args.action": "restart"}},
+    {"control": {"dialog": "serviceDependents", "args": {"name": "TermService", "title": "Remote Desktop Services", "action": "stop", "dependents": ["Remote Desktop Services UserMode Port Redirector", "Remote Desktop Configuration"]}}, "wait": 600, "inspect": "layout", "label": "stop-dependents-dialog", "expect": {"dialog.kind": "serviceDependents"}, "capture": "service-dependents-stop"},
+    {"control": {"keys": ["escape"]}, "wait": 300, "inspect": "layout", "label": "stop-cancelled", "expect": {"dialog": null, "skippedRequest.args.name": "TermService", "skippedRequest.args.action": "restart"}}
+  ]
+}

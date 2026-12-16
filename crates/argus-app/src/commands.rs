@@ -24,7 +24,9 @@ use argus_core::filelock::LockReport;
 use argus_core::history::{self, HistoryUsage};
 use argus_core::i18n::Locale;
 use argus_core::rules::ProcessRule;
-use argus_core::services::{ServiceAction, ServiceCatalog, ServiceInfo, StartType};
+use argus_core::services::{
+    ServiceAction, ServiceCatalog, ServiceDependent, ServiceInfo, StartType,
+};
 #[cfg(windows)]
 use argus_core::startup;
 use argus_core::startup::StartupItem;
@@ -1469,6 +1471,24 @@ pub fn control_service(
     );
     sampler.send(Control::Refresh);
     result
+}
+
+/// The services that depend on `name` and are not stopped, deepest first:
+/// what Windows stops before it lets `name` stop, and what a restart over
+/// such services starts again afterwards.
+pub fn service_dependents(
+    services: &ServiceCatalog,
+    name: &str,
+) -> Result<Vec<ServiceDependent>, AppActionError> {
+    #[cfg(windows)]
+    {
+        services.dependents(name).map_err(Into::into)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (services, name);
+        unsupported()
+    }
 }
 
 pub fn set_service_start_type(

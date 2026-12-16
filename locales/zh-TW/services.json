@@ -87,5 +87,10 @@
     "refused": "Argus 不允許對該服務執行此操作。",
     "serviceOutdated": "存取遭拒。特殊權限服務版本不相容，請更新服務後再試一次。",
     "accessDeniedPrivileged": "Windows 拒絕了此操作。該服務可能受到系統或安全性軟體保護。"
+  },
+  "dependents": {
+    "title": "服務 {name} 有正在執行的相依服務",
+    "bodyRestart": "下列正在執行的服務相依於 {name}：{names}。\n\n確認後，先停止這些服務，重新啟動 {name}，再將這些服務啟動回來。",
+    "bodyStop": "下列正在執行的服務相依於 {name}：{names}。\n\n確認後，先停止這些服務，再停止 {name}；這些服務維持停止。"
   }
 }

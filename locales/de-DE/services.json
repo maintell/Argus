@@ -87,5 +87,10 @@
     "refused": "Argus lässt diesen Vorgang für den Dienst nicht zu.",
     "serviceOutdated": "Zugriff verweigert. Die Version des privilegierten Dienstes ist nicht kompatibel; aktualisieren Sie den Dienst und versuchen Sie es erneut.",
     "accessDeniedPrivileged": "Windows hat den Vorgang abgelehnt. Möglicherweise schützt Windows oder eine Sicherheitssoftware diesen Dienst."
+  },
+  "dependents": {
+    "title": "Dienste hängen von {name} ab",
+    "bodyRestart": "Diese laufenden Dienste hängen von {name} ab: {names}.\n\nSie werden zuerst beendet; danach wird {name} neu gestartet und sie werden wieder gestartet.",
+    "bodyStop": "Diese laufenden Dienste hängen von {name} ab: {names}.\n\nSie werden zuerst beendet, danach {name}; sie bleiben beendet."
   }
 }
